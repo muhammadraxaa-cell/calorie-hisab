@@ -2,5 +2,13 @@
   "appId": "pk.calorie.hisab",
   "appName": "کیلوری حساب",
   "webDir": "www",
-  "android": { "backgroundColor": "#f4b324" }
+  "android": {
+    "backgroundColor": "#f4b324"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kcal",
+      "iconColor": "#f4b324"
+    }
+  }
 }

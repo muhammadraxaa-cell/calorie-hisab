@@ -8,9 +8,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,32 +30,67 @@ jobs:
           java-version: 21
 
       - name: Install
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build web files
-        run: npm run build
+        run: |
+          npm run build
+          sed -i "s/__BUILD__/${GITHUB_RUN_NUMBER}/" www/index.html
+          grep -c "BUILD=+'${GITHUB_RUN_NUMBER}'" www/index.html
 
       - name: Create Android project
         run: |
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#f4b324' --splashBackgroundColor '#f4b324' --splashBackgroundColorDark '#15100a' || echo "icon generation skipped"
+          npx capacitor-assets generate --android --iconBackgroundColor '#f4b324' --iconBackgroundColorDark '#f4b324' --splashBackgroundColor '#f4b324' --splashBackgroundColorDark '#15100a' || echo "::warning::icon generation skipped"
+          node native/patch-android.mjs "${GITHUB_RUN_NUMBER}"
           npx cap sync android
 
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk ../calorie-hisab.apk
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Check final permissions
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/aapt2" dump permissions android/app/build/outputs/apk/release/app-release-unsigned.apk | tee perms.txt
+          grep -q "health.READ_STEPS" perms.txt
+          if grep -q "health.WRITE_\|SCHEDULE_EXACT_ALARM" perms.txt; then echo "::error::unused permissions still in APK"; exit 1; fi
+
+      # Every APK must be signed with the same key, otherwise Android refuses
+      # to install an update over the old app and the user's data is lost.
+      # Without the KEYSTORE_PASS secret the build is only checked, not published.
+      - name: Sign APK
+        if: env.KEYSTORE_PASS != ''
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-signing/calorie-hisab.jks.enc -out "$RUNNER_TEMP/kcal.jks" -pass env:KEYSTORE_PASS
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          IN=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/zipalign" -p -f 4 "$IN" aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/kcal.jks" --ks-key-alias kcal --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS --out calorie-hisab.apk aligned.apk
+          "$BT/apksigner" verify --print-certs calorie-hisab.apk
+          rm -f "$RUNNER_TEMP/kcal.jks"
+
+      - name: No signing secret
+        if: env.KEYSTORE_PASS == ''
+        run: echo "::warning title=KEYSTORE_PASS missing::Build checked but not published. Add the KEYSTORE_PASS repository secret (Settings > Secrets and variables > Actions) and run again."
 
       - uses: actions/upload-artifact@v4
+        if: env.KEYSTORE_PASS != ''
         with:
           name: calorie-hisab-apk
           path: calorie-hisab.apk
 
       - name: Publish download link (release "latest")
+        if: env.KEYSTORE_PASS != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cat > notes.md <<NOTES
+          فون میں calorie-hisab.apk ڈاؤن لوڈ کر کے انسٹال کریں۔ پرانا ورژن ہو تو اس کے اوپر ہی انسٹال کریں، آپ کا ریکارڈ محفوظ رہے گا۔
+
+          ورژن 1.${GITHUB_RUN_NUMBER} · build:${GITHUB_RUN_NUMBER} · ${GITHUB_SHA::7}
+          NOTES
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest calorie-hisab.apk --title "کیلوری حساب (تازہ ترین)" --notes "فون میں یہ APK ڈاؤن لوڈ کر کے انسٹال کریں۔ بلڈ: ${GITHUB_SHA::7}"
+          gh release create latest calorie-hisab.apk --title "کیلوری حساب 1.${GITHUB_RUN_NUMBER}" --notes-file notes.md --latest

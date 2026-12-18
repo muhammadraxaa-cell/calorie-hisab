@@ -2,7 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4b324">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -34,6 +34,10 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .wrap{max-width:1240px;margin:0 auto}
 .narrow{max-width:760px;margin:0 auto}
 #top{background:var(--sun);color:#21170a}
+.view>:first-child{padding-top:calc(clamp(18px,4vw,44px) + env(safe-area-inset-top,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:8;pointer-events:none}body.t-today::before{background:var(--sun)}
+.banner a{background:var(--sun);color:#21170a;border-radius:12px;padding:0 16px;font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+@media(pointer:coarse){body.typing #nav{display:none}body.typing{padding-bottom:16px}}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .dnav{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.08);border-radius:14px;padding:4px}
 .dnav button{background:transparent;color:inherit;min-width:44px;padding:0 10px}
@@ -151,6 +155,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
    <h1>کیلوری حساب</h1>
    <div class="dnav"><button class="dPrev" aria-label="پچھلا دن">›</button><span class="dLab">آج</span><button class="dNext" aria-label="اگلا دن">‹</button></div>
   </div>
+  <div class="banner" id="upd" hidden><span>ایپ کا نیا ورژن آ گیا ہے۔ ڈاؤن لوڈ کر کے انسٹال کریں، آپ کا ریکارڈ محفوظ رہے گا۔</span><a href="https://github.com/muhammadraxaa-cell/calorie-hisab/releases/download/latest/calorie-hisab.apk">نیا ورژن</a></div>
+  <div class="banner" id="bkn" hidden><span id="bknMsg"></span><button id="bknGo">بیک اپ بھیجیں</button></div>
   <div class="banner" id="onb" hidden><span>اپنا قد، وزن اور عمر ڈالیں تاکہ روزانہ ہدف آپ کے جسم کے حساب سے بنے۔ ابھی 2000 فرض ہے۔</span><button data-go="me">ہدف بنائیں</button></div>
   <div class="hero">
    <div class="ring">
@@ -259,6 +265,10 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
   <svg id="wsvg" role="img" aria-label="وزن کا گراف"></svg>
   <div class="row"><div style="flex:1 1 160px"><label for="wIn">آج کا وزن (کلو)</label><input id="wIn" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div><button class="pri" id="wSave" style="align-self:flex-end">وزن محفوظ کریں</button></div>
  </section>
+ <section class="card" aria-labelledby="hAdp">
+  <h2 id="hAdp">ہوشیار ہدف</h2>
+  <div id="adp"></div>
+ </section>
 </div></div>
 </div>
 
@@ -285,10 +295,16 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
   <h2 id="hSet">ترتیبات</h2>
   <label class="tog"><input type="checkbox" id="sRam"> رمضان موڈ: کھانے کے خانے سحری اور افطار بن جائیں</label>
   <div style="margin-top:12px"><label for="sGhee">آپ کے گھر کے سالن میں عموماً گھی/تیل</label><select id="sGhee"><option value="l">کم</option><option value="n">عام</option><option value="h">زیادہ</option></select></div>
+  <div id="remBox" hidden>
+   <div class="sub-h">یاد دہانی</div>
+   <label class="tog"><input type="checkbox" id="rMeal"> کھانا لکھنے کی یاد دہانی: صبح 10، دوپہر 3 اور رات ساڑھے 9 بجے</label>
+   <label class="tog" style="margin-top:10px"><input type="checkbox" id="rWater"> پانی کی یاد دہانی: دن میں 5 بار</label>
+  </div>
   <div class="sub-h">ڈیٹا کا بیک اپ</div>
-  <p class="note" style="margin-top:0">آپ کا ریکارڈ اسی فون میں محفوظ ہوتا ہے۔ اضافی حفاظت کے لیے کاپی کر کے کہیں رکھ لیں، اور ضرورت پڑے تو یہاں چسپاں کر کے واپس لائیں۔</p>
-  <div class="row"><button id="bCopy">سارا ڈیٹا کاپی کریں</button><span class="note" id="bMsg"></span></div>
-  <details><summary>بیک اپ سے واپس لائیں</summary><textarea id="bIn" placeholder="کاپی کیا ہوا ڈیٹا یہاں چسپاں کریں"></textarea><div class="row"><button id="bLoad">واپس لائیں</button></div></details>
+  <p class="note" style="margin-top:0" id="bNote">آپ کا ریکارڈ اسی فون میں محفوظ ہوتا ہے۔ اضافی حفاظت کے لیے کاپی کر کے کہیں رکھ لیں، اور ضرورت پڑے تو یہاں چسپاں کر کے واپس لائیں۔</p>
+  <div class="row"><button id="bCopy">سارا ڈیٹا کاپی کریں</button><button id="bShare" hidden>بیک اپ فائل بھیجیں</button></div>
+  <div class="note" id="bMsg" aria-live="polite"></div><div class="note" id="bLast"></div>
+  <details><summary>بیک اپ سے واپس لائیں</summary><textarea id="bIn" placeholder="کاپی کیا ہوا ڈیٹا یہاں چسپاں کریں"></textarea><div class="row"><button id="bLoad">واپس لائیں</button><button id="bPick">بیک اپ فائل چنیں</button><input type="file" id="bFile" hidden></div></details>
  </section>
 </div></div>
 </div>
@@ -685,7 +701,7 @@ const FOOD_TXT=`روٹی|چپاتی,پھلکا,roti,chapati,phulka|1 درمیا�
 const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[هۃ]/g,'ہ').replace(/[\s\-_.()،,]/g,'');
 const FOOD=FOOD_TXT.trim().split('\n').map(l=>{const[n,a,u,k,p,c,f,g]=l.split('|');const al=(a||'').split(',').filter(Boolean);return{n,u,k:+k,p:+p,c:+c,f:+f,g:g==='g',keys:[n,...al].map(norm)}});
 
-const today=keyOf(new Date());
+let today=keyOf(new Date());
 let S={prof:{},days:{},view:today,meal:null,tab:'today',ghee:'n',ed:null};
 const ram=()=>!!S.prof.ramzan;
 const MEALS=()=>ram()?[['b','سحری'],['l','دوپہر'],['s','افطار'],['d','رات']]:[['b','ناشتہ'],['l','دوپہر'],['s','شام / اسنیک'],['d','رات']];
@@ -693,17 +709,23 @@ const mealName=m=>MEALS().find(x=>x[0]===m)[1];
 function guessMeal(){const h=new Date().getHours();if(ram())return h<6?'b':h>=17&&h<20?'s':h>=20||h<1?'d':'l';return h<11?'b':h<16?'l':h<19?'s':'d'}
 const day=k=>S.days[k]||{food:[],ex:[],water:0};
 const totals=k=>{const d=day(k);const t={kcal:0,p:0,c:0,f:0,burn:0};d.food.forEach(x=>{t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});d.ex.forEach(x=>t.burn+=x.kcal);t.burn+=stepK(d);return t};
-const stepK=d=>S.prof.steps&&d.steps?Math.round(d.steps*0.04*weight()/70):0;
+const STEP_BASE={'1.2':4000,'1.375':6000,'1.55':8000,'1.725':10000};
+/* روزمرہ سرگرمی میں شامل قدموں سے زیادہ چلنے کی کیلوری، تاکہ دوہرا حساب نہ ہو */
+const stepK=d=>S.prof.steps&&d.steps?Math.round(Math.max(0,d.steps-(STEP_BASE[S.prof.act]||5000))*0.04*weight()/70):0;
 const profOk=()=>{const p=S.prof;return p.age&&p.wt&&p.ht>=100};
-function target(){const p=S.prof;if(!profOk())return 2000;const bmr=10*p.wt+6.25*p.ht-5*p.age+(p.sex==='f'?-161:5);return Math.max(1200,Math.round((bmr*(+p.act||1.375)+(+p.goal||0))/10)*10)}
+function baseTarget(){const p=S.prof;if(!profOk())return 2000;const bmr=10*p.wt+6.25*p.ht-5*p.age+(p.sex==='f'?-161:5);return Math.max(1200,Math.round((bmr*(+p.act||1.375)+(+p.goal||0))/10)*10)}
+/* ہوشیار ہدف: اپنے ریکارڈ سے نکلا اصل روزانہ خرچ (tdee) ہو تو اسی پر مقصد لگے */
+function target(){const p=S.prof,t=+p.tdee;return t>=1000&&t<=5000?Math.max(1200,Math.round((t+(+p.goal||0))/10)*10):baseTarget()}
 function macroT(){const t=target();const p=profOk()?Math.round(S.prof.wt*1.6):Math.round(t*.25/4);const f=Math.round(t*.28/9);return{p,f,c:Math.max(0,Math.round((t-p*4-f*9)/4))}}
 const weight=()=>+S.prof.wt||70;
 const dayLabel=k=>k===today?'آج':k===addDays(today,-1)?'کل':DAYS[parseKey(k).getDay()]+' '+parseKey(k).getDate()+' '+MONTHS[parseKey(k).getMonth()];
 
 /* محفوظ کرنا: پہلے اسی فون پر، پھر Claude اکاؤنٹ میں */
 const LS='kcal-v1';
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.prof=o.prof||{};S.days=o.days||{}}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({prof:S.prof,days:S.days}))}catch(e){}}
+let lsT=0;
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.prof=o.prof||{};S.days=o.days||{};lsT=+o.t||0}catch(e){}}
+let onSave=null;
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({prof:S.prof,days:S.days,t:Date.now()}))}catch(e){}if(onSave)onSave()}
 let db=null,col=null;const busy={},again={},lastW={};
 function st(ok,msg){const e=$('saveSt');if(!e)return;e.textContent=msg;e.style.color=ok?'var(--mut)':'var(--chili)'}
 async function put(id){lsSave();if(!db)return;if(busy[id]){again[id]=1;return}busy[id]=1;
@@ -720,11 +742,15 @@ async function connect(){
 
 /* اسکرینیں */
 const TABS=['today','add','report','me'];
-function go(t,push){if(!TABS.includes(t))t='today';S.tab=t;TABS.forEach(x=>$('v-'+x).hidden=x!==t);
+function go(t){if(!TABS.includes(t))t='today';S.tab=t;TABS.forEach(x=>$('v-'+x).hidden=x!==t);document.body.classList.toggle('t-today',t==='today');barStyle();
  $$('#nav [data-go]').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
- window.scrollTo(0,0);render();if(t==='add')setTimeout(()=>$('q').focus({preventScroll:true}),60)}
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
+ window.scrollTo(0,0);render();if(t==='add'&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('q').focus({preventScroll:true}),60)}
+/* آج سے دوسری اسکرین پر جائیں تو تاریخ میں ایک قدم بنے، تاکہ فون کا "واپس" بٹن آج پر لائے */
+function nav(t){if(!TABS.includes(t))t='today';if(t===S.tab){go(t);return}const st=history.state;
+ try{if(S.tab==='today')history.pushState({tab:1},'','#'+t);else if(t==='today'&&st&&st.tab){history.back();return}else history.replaceState(st,'','#'+t)}catch(e){}
+ go(t)}
+const fromHash=()=>{const t=location.hash.slice(1)||'today';if(t!==S.tab)go(t)};
+addEventListener('popstate',fromHash);addEventListener('hashchange',fromHash);
 
 /* دکھانا */
 function render(){
@@ -733,6 +759,7 @@ function render(){
  if(S.tab==='today')renderToday();
  if(S.tab==='add')renderAdd();
  if(S.tab==='report')renderReport();
+ renderBackup();
 }
 function renderToday(){
  const k=S.view,t=totals(k),T=target(),budget=T+t.burn,left=budget-t.kcal;
@@ -815,8 +842,23 @@ function renderReport(){
  $('mon').innerHTML=mk.map((k,i)=>{const v=mt[i];return `<i class="${v==null?'none':v>T*1.05?'over':''}" style="height:${v==null?1:Math.max(1,v/mm*100).toFixed(1)}%" title="${dayLabel(k)}: ${v==null?'ریکارڈ نہیں':fmt(v)}"></i>`}).join('')+`<span class="tl" style="bottom:${(T/mm*100).toFixed(1)}%"></span>`;
  $('monx').innerHTML=[mk[0],mk[10],mk[20],mk[29]].map(k=>`<span>${parseKey(k).getDate()} ${MONTHS[parseKey(k).getMonth()]}</span>`).join('');
  $('monNote').textContent=lg.length?`${lg.length} دن کا ریکارڈ، اوسط ${fmt(lg.reduce((a,b)=>a+b,0)/lg.length)} کیلوری روزانہ۔ ${lg.filter(v=>v<=T*1.05).length} دن ہدف کے اندر رہے۔`:'ابھی 30 دن کا کوئی ریکارڈ نہیں۔';
- drawWeight();
+ drawWeight();renderAdaptive();
 }
+
+/* ہوشیار ہدف: پچھلے 28 دن کے کھانے اور وزن کے رجحان سے اصل روزانہ خرچ */
+function adaptive(){const K=Array.from({length:29},(_,i)=>addDays(today,i-28)),k0=parseKey(K[0]);
+ /* آج کا دن ابھی پورا نہیں، اس لیے کھانے میں صرف کل تک کے دن */
+ const logged=K.slice(0,-1).filter(k=>day(k).food.length),W=K.filter(k=>S.days[k]&&S.days[k].weight).map(k=>[(parseKey(k)-k0)/864e5,+S.days[k].weight]);
+ const span=W.length>1?W.at(-1)[0]-W[0][0]:0;if(logged.length<10||W.length<2||span<14)return{ok:0,n:logged.length,w:W.length,span};
+ const n=W.length,mx=W.reduce((a,p)=>a+p[0],0)/n,my=W.reduce((a,p)=>a+p[1],0)/n,sl=W.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/W.reduce((a,p)=>a+(p[0]-mx)**2,0);
+ const avg=logged.reduce((a,k)=>{const t=totals(k);return a+t.kcal-t.burn},0)/logged.length;
+ return{ok:1,n:logged.length,avg,sl,tdee:Math.round((avg-sl*7700)/10)*10}}
+function renderAdaptive(){const a=adaptive(),el=$('adp'),p=S.prof,on=+p.tdee>0;
+ if(!a.ok){el.innerHTML=`<p class="note" style="margin-top:0">کتابی فارمولا ہر جسم پر پورا نہیں اترتا۔ جب آپ کے پاس کم از کم 10 دن کا کھانا اور دو ہفتے کے فاصلے سے کم از کم 2 بار وزن ہو گا تو یہاں آپ کا اصل روزانہ خرچ نکلے گا اور ہدف اسی کے حساب سے ٹھیک ہو سکے گا۔</p><p class="note">ابھی: <span class="n">${a.n}</span> دن کا کھانا، <span class="n">${a.w}</span> بار وزن${a.w>1?'، '+Math.round(a.span)+' دن کے فاصلے سے':''}۔</p>`+(on?`<div class="row"><button id="adpOff">فارمولے والا ہدف واپس لائیں</button></div>`:'');return}
+ const goal=+p.goal||0,nt=Math.max(1200,Math.round((a.tdee+goal)/10)*10),wk=a.sl*7;
+ if(a.tdee<1000||a.tdee>5000){el.innerHTML=`<p class="note" style="margin-top:0">حساب ${fmt(a.tdee)} کیلوری آیا جو ممکن نہیں لگتا۔ شاید کچھ کھانے لکھنے سے رہ گئے ہیں۔ کچھ دن پورا ریکارڈ لکھیں، پھر دوبارہ دیکھیں۔</p>`;return}
+ el.innerHTML=`<p style="margin:0">آپ کے پچھلے ${a.n} دن کے ریکارڈ کے مطابق آپ کا اصل روزانہ خرچ تقریباً <b class="n">${fmt(a.tdee)}</b> کیلوری ہے۔ فارمولا <span class="n">${fmt(baseTarget()-goal)}</span> بتاتا ہے۔</p><p class="note">اوسط ${fmt(a.avg)} کیلوری روزانہ کھائیں، وزن ہر ہفتے تقریباً ${Math.abs(wk).toFixed(2)} کلو ${wk<0?'کم ہوا':'بڑھا'}۔ آپ کے مقصد کے حساب سے نیا ہدف <b class="n">${fmt(nt)}</b> کیلوری روزانہ بنتا ہے۔</p>`+
+  `<div class="row">${on&&Math.abs(+p.tdee-a.tdee)<20?'<span class="note" style="margin:0">ہوشیار ہدف لگا ہوا ہے۔</span>':`<button class="pri" id="adpOn">یہ ہدف لگائیں</button>`}${on?'<button id="adpOff">فارمولے والا ہدف واپس لائیں</button>':''}</div>`}
 function drawWeight(){
  const svg=$('wsvg'),W=svg.clientWidth||600,H=200;
  const pts=Object.keys(S.days).filter(k=>S.days[k].weight&&k>addDays(today,-90)).sort().map(k=>[parseKey(k).getTime(),+S.days[k].weight,k]);
@@ -836,7 +878,8 @@ function fillProf(){const p=S.prof;const ae=document.activeElement;
  if(!(ae&&/^(INPUT|SELECT)$/.test(ae.tagName)&&/^p[A-Z]/.test(ae.id))){
  [['pAge','age'],['pWt','wt']].forEach(([i,k])=>{if(p[k])$(i).value=p[k]});if(p.ht>=100){const ti=Math.round(p.ht/2.54*2)/2;$('pFt').value=Math.floor(ti/12);$('pIn').value=ti%12}if(p.sex)$('pSex').value=p.sex;if(p.act)$('pAct').value=p.act;if(p.goal!=null)$('pGoal').value=p.goal}
  $('sRam').checked=!!p.ramzan;$('sGhee').value=p.ghee||'n';
- $('profNote').textContent=profOk()?`آپ کا روزانہ ہدف ${fmt(target())} کیلوری ہے۔ وزن بدلے تو نیا وزن ڈال کر محفوظ کریں، وہ رپورٹ کے گراف میں بھی جائے گا۔`:'عمر، وزن اور قد ڈالیں تو آپ کا روزانہ ہدف آپ کے جسم کے حساب سے بنے گا۔ ابھی 2000 کیلوری فرض کی گئی ہے۔'}
+ $('rMeal').checked=!!p.rMeal;$('rWater').checked=!!p.rWater;
+ $('profNote').textContent=+p.tdee>0?`آپ کا روزانہ ہدف ${fmt(target())} کیلوری ہے، جو آپ کے اپنے ریکارڈ سے بنا (ہوشیار ہدف)۔ فارمولا ${fmt(baseTarget())} بتاتا ہے۔ اسے رپورٹ میں بدل سکتے ہیں۔`:profOk()?`آپ کا روزانہ ہدف ${fmt(target())} کیلوری ہے۔ وزن بدلے تو نیا وزن ڈال کر محفوظ کریں، وہ رپورٹ کے گراف میں بھی جائے گا۔`:'عمر، وزن اور قد ڈالیں تو آپ کا روزانہ ہدف آپ کے جسم کے حساب سے بنے گا۔ ابھی 2000 کیلوری فرض کی گئی ہے۔'}
 
 /* تبدیلیاں */
 function ensure(k){if(!S.days[k])S.days[k]={food:[],ex:[],water:0};return S.days[k]}
@@ -849,7 +892,9 @@ function addItems(foods,ex,water,msg){const k=S.view,d=ensure(k),at=Date.now();f
  toast(msg||`${fmt(tk)} کیلوری ${mealName(S.meal)} میں شامل`,()=>{const d=ensure(k);d.food.splice(d.food.length-nf,nf);d.ex.splice(d.ex.length-ne,ne);d.water=Math.max(0,(d.water||0)-(water||0));saveDay(k);render();$('aiMsg').textContent='واپس لے لیا'})}
 const strip=x=>({name:x.name,qty:x.qty||'',kcal:x.kcal,p:x.p,c:x.c,f:x.f,src:x.src||'',sure:x.sure||'h'});
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]');if(g){go(g.dataset.go,1);return}
+ if(e.target.closest('#adpOn')){const a=adaptive();if(a.ok){S.prof.tdee=a.tdee;put('profile');fillProf();render();toast(`نیا ہدف ${fmt(target())} کیلوری روزانہ`)}return}
+ if(e.target.closest('#adpOff')){delete S.prof.tdee;put('profile');fillProf();render();toast(`فارمولے والا ہدف: ${fmt(target())} کیلوری`);return}
+ const g=e.target.closest('[data-go]');if(g){nav(g.dataset.go);return}
  const w=e.target.closest('[data-w]');if(w){const d=ensure(S.view),n=+w.dataset.w;d.water=d.water===n?n-1:n;saveDay(S.view);render();return}
  const del=e.target.closest('[data-del]');if(del){const k=S.view,d=ensure(k),t=del.dataset.del[0],i=+del.dataset.del.slice(1),arr=t==='f'?d.food:d.ex,[x]=arr.splice(i,1);S.ed=null;saveDay(k);render();toast(`"${x.name}" ہٹا دیا`,()=>{arr.splice(i,0,x);saveDay(k);render()});return}
  const ed=e.target.closest('[data-ed]');if(ed){S.ed=S.ed===ed.dataset.ed?null:ed.dataset.ed;renderLog();return}
@@ -878,7 +923,26 @@ $('pSave').onclick=()=>{const p={...S.prof,age:num($('pAge').value),sex:$('pSex'
 $('wSave').onclick=()=>{const v=+(+$('wIn').value).toFixed(1);if(!(v>=25&&v<=300)){$('wIn').focus();return}ensure(today).weight=v;saveDay(today);S.prof.wt=v;put('profile');$('wIn').value='';fillProf();render();toast(`آج کا وزن ${v} کلو محفوظ`)};
 $('sRam').onchange=()=>{S.prof.ramzan=$('sRam').checked;put('profile');S.meal=guessMeal();toast(S.prof.ramzan?'رمضان موڈ آن: سحری اور افطار':'رمضان موڈ بند');render()};
 $('sGhee').onchange=()=>{S.prof.ghee=S.ghee=$('sGhee').value;put('profile')};
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({app:'kcal',v:2,prof:S.prof,days:S.days}));$('bMsg').textContent='کاپی ہو گیا۔ اسے WhatsApp پر خود کو بھیج دیں یا نوٹس میں رکھ لیں۔'}catch(e){$('bMsg').textContent='کاپی نہیں ہو سکا، دوبارہ دبائیں۔'}};
+const backup=()=>JSON.stringify({app:'kcal',v:2,at:new Date().toISOString(),prof:S.prof,days:S.days});
+/* آخری بیک اپ کب لیا: "میں" میں لکھا ہو، اور مہینہ گزر جائے تو "آج" میں یاد دہانی */
+const lastBk=()=>{try{return +localStorage.getItem('kcal-bk')||0}catch(e){return 0}};
+function markBackup(){try{localStorage.setItem('kcal-bk',String(Date.now()))}catch(e){}renderBackup()}
+function renderBackup(){const t=lastBk(),d=t?Math.floor((Date.now()-t)/864e5):-1,n=Object.values(S.days).filter(x=>x.food&&x.food.length).length;
+ $('bLast').textContent=window.claude?'':t?'آخری بیک اپ: '+(d<1?'آج':d===1?'کل':fmt(d)+' دن پہلے'):'ابھی تک کوئی بیک اپ نہیں لیا۔';
+ const show=!window.claude&&n>=14&&(d<0||d>=30);$('bkn').hidden=!show;
+ if(show)$('bknMsg').textContent=`آپ کا ${fmt(n)} دن کا ریکارڈ صرف اسی فون میں ہے۔ ایک بیک اپ فائل خود کو WhatsApp یا Google Drive پر بھیج دیں۔`}
+$('bknGo').onclick=()=>{if(!$('bShare').hidden)$('bShare').click();else nav('me')};
+$('bCopy').onclick=async()=>{const txt=backup();try{await navigator.clipboard.writeText(txt);markBackup();$('bMsg').textContent='کاپی ہو گیا۔ اسے WhatsApp پر خود کو بھیج دیں یا نوٹس میں رکھ لیں۔'}
+ catch(e){const t=$('bIn');t.closest('details').open=true;t.value=txt;t.focus();t.select();$('bMsg').textContent='خودکار کاپی نہیں ہو سکی۔ نیچے کے خانے میں سارا ڈیٹا آ گیا ہے، اسے دبا کر رکھیں اور Copy کریں۔'}};
+const bFileOf=()=>new File([backup()],'calorie-hisab-backup-'+today+'.json',{type:'application/json'});
+try{if(!window.claude&&navigator.canShare&&navigator.canShare({files:[bFileOf()]}))$('bShare').hidden=false}catch(e){}
+$('bShare').onclick=async()=>{try{
+  if(NATIVE){const w=await FS.writeFile({path:'calorie-hisab-backup-'+today+'.json',data:backup(),directory:'CACHE',encoding:'utf8'});await SH.share({title:'کیلوری حساب بیک اپ',files:[w.uri],dialogTitle:'بیک اپ فائل کہاں بھیجیں؟'})}
+  else await navigator.share({files:[bFileOf()],title:'کیلوری حساب بیک اپ'});
+  markBackup();$('bMsg').textContent='بیک اپ فائل بھیج دی۔ نئے فون میں ایپ ڈال کر "بیک اپ فائل چنیں" سے سب واپس آ جائے گا۔'}
+ catch(e){if(e?.name!=='AbortError'&&!/cancel/i.test(String(e?.message||e)))$('bMsg').textContent='فائل نہیں بھیجی جا سکی، "سارا ڈیٹا کاپی کریں" استعمال کریں۔'}};
+$('bPick').onclick=()=>$('bFile').click();
+$('bFile').onchange=async()=>{const f=$('bFile').files[0];$('bFile').value='';if(!f)return;try{$('bIn').value=await f.text();sure=0;$('bLoad').click()}catch(e){$('bMsg').textContent='فائل نہیں کھل سکی۔'}};
 let sure=0;$('bLoad').onclick=()=>{let o;try{o=JSON.parse($('bIn').value)}catch(e){$('bMsg').textContent='یہ ڈیٹا صحیح نہیں لگ رہا۔';return}
  if(!o||typeof o.days!=='object'){$('bMsg').textContent='یہ ڈیٹا صحیح نہیں لگ رہا۔';return}
  const n=Object.keys(o.days).length;if(!sure){sure=1;$('bLoad').textContent=`${n} دن کا ریکارڈ ملا۔ یقین ہے؟ دوبارہ دبائیں`;return}
@@ -941,30 +1005,95 @@ async function initAI(){try{sample=await claude.use('sample')}catch(e){}
  if(!sample){aiOff('AI ابھی دستیاب نہیں۔ فہرست سے تلاش کر کے + دبائیں، یا "خود نمبر لکھیں" استعمال کریں۔');return}
  try{const l=await sample.limits?.();if(l?.images)$('photoBtn').hidden=false;if(l?.webSearch)$('webWrap').hidden=false}catch(e){}}
 
-/* اینڈرائڈ ایپ: مائیک اور فون کے قدم */
-const CAP=window.Capacitor,NATIVE=!!CAP?.isNativePlatform?.();
-const SR=NATIVE?CAP.registerPlugin('SpeechRecognition'):null,HL=NATIVE?CAP.registerPlugin('Health'):null;
-if(NATIVE){$('micRow').hidden=false}
-$('mic').onclick=async()=>{try{const a=await SR.available();if(!a?.available){$('micMsg').textContent='اس فون میں بول کر لکھنے کی سہولت نہیں ملی۔';return}
- const pm=await SR.requestPermissions();if(pm?.speechRecognition&&pm.speechRecognition!=='granted'){$('micMsg').textContent='مائیک کی اجازت نہیں ملی۔';return}
+/* اینڈرائڈ ایپ: مائیک، فون کے قدم، یاد دہانی، "واپس" بٹن، نیا ورژن */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const BUILD=+'__BUILD__'||0;
+/* پلگ ان کو براہ راست Capacitor کے پل سے بلانا، کسی بنڈلر کے بغیر */
+const plug=n=>CAP.registerPlugin?CAP.registerPlugin(n):new Proxy({},{get:(_,m)=>m==='then'?undefined:o=>CAP.nativePromise(n,String(m),o||{})});
+let SR=null,HL=null,LN=null,FS=null,SH=null;
+if(NATIVE){try{SR=plug('SpeechRecognition');HL=plug('Health');LN=plug('LocalNotifications');FS=plug('Filesystem');SH=plug('Share');$('micRow').hidden=false;$('remBox').hidden=false;$('bShare').hidden=false;
+ CAP.addListener('App','backButton',()=>{if(S.ed!=null){S.ed=null;renderLog();return}
+  if(S.tab!=='today'){nav('today');return}
+  if(S.view!==today){S.view=today;render();return}
+  CAP.nativePromise('App','minimizeApp',{}).catch(()=>CAP.nativePromise('App','exitApp',{}))});
+ CAP.addListener('LocalNotifications','localNotificationActionPerformed',d=>{const g=d&&d.notification&&d.notification.extra&&d.notification.extra.go;if(g)nav(g)});
+}catch(e){console.warn('native',e)}}
+
+$('mic').onclick=async()=>{try{const a=await SR.available();if(!a||!a.available){$('micMsg').textContent='اس فون میں بول کر لکھنے کی سہولت نہیں ملی۔ Google ایپ اپڈیٹ کریں۔';return}
+ const pm=await SR.requestPermissions();if(pm&&pm.speechRecognition&&pm.speechRecognition!=='granted'){$('micMsg').textContent='مائیک کی اجازت نہیں ملی۔ فون کی سیٹنگ سے اجازت دیں۔';return}
  $('micMsg').textContent='بولیں…';const r=await SR.start({language:'ur-PK',maxResults:1,prompt:'کیا کھایا؟ بولیں',partialResults:false,popup:true});
- const t=(r?.matches||[])[0]||'';$('micMsg').textContent='';if(t){const q=$('q');q.value=(q.value.trim()?q.value.trim()+'، ':'')+t;hits()}}
+ const t=((r&&r.matches)||[])[0]||'';$('micMsg').textContent='';if(t){const q=$('q');q.value=(q.value.trim()?q.value.trim()+'، ':'')+t;hits()}}
  catch(e){console.warn('mic',e);$('micMsg').textContent='سنائی نہیں دیا، دوبارہ دبائیں۔'}};
-let stepBusy={};
+
+/* قدم: Health Connect سے دن بھر کے قدم */
+let stepBusy={},stepErr=0;
 async function fetchSteps(k){if(!HL||!S.prof.steps||stepBusy[k])return;stepBusy[k]=1;
  try{const s=parseKey(k),e=parseKey(addDays(k,1));const r=await HL.queryAggregated({dataType:'steps',startDate:s.toISOString(),endDate:e.toISOString(),bucket:'day',aggregation:'sum'});
-  const n=Math.round((r?.samples||[]).reduce((a,x)=>a+(+x.value||0),0));const d=ensure(k);if(d.steps!==n){d.steps=n;saveDay(k);render()}}
- catch(e){console.warn('steps',e)}finally{setTimeout(()=>stepBusy[k]=0,60000)}}
+  stepErr=0;const n=Math.round(((r&&r.samples)||[]).reduce((a,x)=>a+(+x.value||0),0));const d=ensure(k);if(d.steps!==n){d.steps=n;saveDay(k);render()}stepsHistory()}
+ catch(e){console.warn('steps',e);if(!stepErr){stepErr=1;render()}}finally{setTimeout(()=>stepBusy[k]=0,60000)}}
+/* پچھلے 4 ہفتوں کے قدم بھی، تاکہ ہوشیار ہدف میں ہر دن کی چہل قدمی گنی جائے (دن میں ایک بار) */
+async function stepsHistory(){if(!HL||!S.prof.steps)return;try{if(localStorage.getItem('kcal-sth')===today)return;
+  const r=await HL.queryAggregated({dataType:'steps',startDate:parseKey(addDays(today,-28)).toISOString(),endDate:parseKey(today).toISOString(),bucket:'day',aggregation:'sum'});
+  let ch=0;((r&&r.samples)||[]).forEach(x=>{const k=keyOf(new Date(x.startDate)),n=Math.round(+x.value||0);if(k<today&&S.days[k]&&S.days[k].steps!==n){S.days[k].steps=n;saveDay(k);ch=1}});
+  localStorage.setItem('kcal-sth',today);if(ch)render()}catch(e){console.warn('steps28',e)}}
 function renderSteps(){const el=$('steps');if(!NATIVE){el.hidden=true;return}el.hidden=false;const d=day(S.view);
- if(!S.prof.steps){el.innerHTML=`<span>فون کے قدم گنیں، ان کی کیلوری خود جڑ جائے گی</span><button id="stOn">قدم جوڑیں</button>`;return}
- el.innerHTML=`<span>قدم: <span class="n">${fmt(d.steps||0)}</span> · جلیں <span class="n">${fmt(stepK(d))}</span> کیلوری</span>`;fetchSteps(S.view)}
+ if(!S.prof.steps||stepErr){el.innerHTML=`<span>${stepErr?'قدم نہیں پڑھے جا سکے۔':'فون کے قدم گنیں، زیادہ چلنے کی کیلوری خود جڑ جائے گی۔'}</span><button id="stOn">${stepErr?'دوبارہ اجازت دیں':'قدم جوڑیں'}</button>`;if(S.prof.steps)fetchSteps(S.view);return}
+ const sk=stepK(d);el.innerHTML=d.steps==null?'<span>قدم آ رہے ہیں…</span>':`<span>قدم: <span class="n">${fmt(d.steps)}</span> · ${sk?'روزمرہ سے زیادہ چلنے پر <span class="n">'+fmt(sk)+'</span> کیلوری جلیں':'روزمرہ سے زیادہ چلنے پر اضافی کیلوری ملیں گی'}</span>`;fetchSteps(S.view)}
 document.addEventListener('click',async e=>{if(!e.target.closest('#stOn'))return;
- try{const a=await HL.isAvailable();if(!a?.available){toast('اس فون میں Health Connect نہیں ملا۔ Play Store سے "Health Connect" انسٹال کریں۔');return}
-  await HL.requestAuthorization({read:['steps'],write:[]});S.prof.steps=true;put('profile');render()}catch(err){console.warn(err);toast('قدم کی اجازت نہیں ملی۔')}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='today'){stepBusy={};render()}});
+ try{const a=await HL.isAvailable();if(!a||!a.available){toast('اس فون میں Health Connect نہیں ملا۔ Play Store سے "Health Connect" انسٹال کریں۔');return}
+  await HL.requestAuthorization({read:['steps'],write:[]});S.prof.steps=true;stepErr=0;stepBusy={};put('profile');render();toast('قدم جڑ گئے۔ اب عام واک الگ سے لکھنے کی ضرورت نہیں۔')}catch(err){console.warn(err);toast('قدم کی اجازت نہیں ملی۔')}});
+
+/* اوپر کی پٹی (گھڑی، بیٹری): "آج" کے پیلے حصے پر کالے نشان، باقی جگہ فون کی تھیم کے مطابق */
+function barStyle(){if(NATIVE)CAP.nativePromise('SystemBars','setStyle',{style:S.tab==='today'?'LIGHT':'DEFAULT',bar:'StatusBar'}).catch(()=>{})}
+
+/* فون ایپ: پورے ریکارڈ کی دوسری کاپی ایپ کی اپنی فائل میں۔ WebView کا ڈیٹا کبھی صاف ہو جائے تو یہیں سے واپس آئے، اور یہ فائل فون کے Google بیک اپ میں بھی جاتی ہے */
+const MIR='kcal-v1.json';let mirT=0,mirOk=false;
+const mirNow=()=>{clearTimeout(mirT);mirT=0;if(FS&&mirOk)return FS.writeFile({path:MIR,data:JSON.stringify({prof:S.prof,days:S.days,t:Date.now()}),directory:'DATA',encoding:'utf8'}).catch(e=>console.warn('mirror',e))};
+/* کھلتے وقت: فائل والی کاپی نئی ہو (یا یہاں ریکارڈ غائب ہو) تو وہی لیں */
+async function mirrorStart(){if(!FS)return;
+ try{const r=await FS.readFile({path:MIR,directory:'DATA',encoding:'utf8'}),o=JSON.parse((r&&r.data)||'{}'),od=o&&o.days&&typeof o.days==='object'?o.days:{};
+  const had=Object.keys(S.days).length,lost=Object.keys(od).filter(k=>!S.days[k]).length;
+  if((+o.t||0)>lsT||lost){if((+o.t||0)>lsT){Object.assign(S.days,od);if(o.prof&&Object.keys(o.prof).length)S.prof={...S.prof,...o.prof}}else Object.keys(od).forEach(k=>{if(!S.days[k])S.days[k]=od[k]});
+   S.ghee=S.prof.ghee||S.ghee;mirOk=true;lsSave();fillProf();render();if(had<=1&&lost>1)toast(`آپ کا ${fmt(lost)} دن کا ریکارڈ واپس آ گیا`);return}}
+ catch(e){/* پہلی بار: فائل ابھی نہیں بنی */}
+ mirOk=true;if(Object.keys(S.days).length||Object.keys(S.prof).length)mirNow()}
+if(NATIVE&&FS)onSave=()=>{clearTimeout(mirT);mirT=setTimeout(mirNow,1500)};
+
+/* یاد دہانی: روز مقررہ وقت پر */
+const REM={meal:[[10,0,'ناشتہ لکھ لیا؟','پسندیدہ اور حالیہ کھانے ایک ٹیپ میں ڈل جاتے ہیں۔'],[15,0,'دوپہر کا کھانا لکھ لیں','کیا کھایا؟ بول کر بھی لکھ سکتے ہیں۔'],[21,30,'آج کا ریکارڈ پورا کریں','رات کا کھانا اور اسنیک لکھ لیں۔']],
+ water:[[11,0],[13,0],[15,30],[17,30],[19,30]].map(([h,m])=>[h,m,'پانی کا وقت','ایک گلاس پانی پی لیں، اور ایپ میں گلاس پر ٹیپ کریں۔'])};
+async function setRem(kind,on){const base=kind==='meal'?100:200,ids=REM[kind].map((_,i)=>base+i);
+ try{await LN.cancel({notifications:ids.map(id=>({id}))})}catch(e){}
+ if(!on)return true;
+ const p=await LN.requestPermissions();if(p&&p.display&&p.display!=='granted'){toast('نوٹیفکیشن کی اجازت نہیں ملی۔ فون کی سیٹنگ سے اجازت دیں۔');return false}
+ await LN.schedule({notifications:REM[kind].map(([h,m,t,b],i)=>({id:ids[i],title:t,body:b,schedule:{on:{hour:h,minute:m},allowWhileIdle:true},isExactNotification:false,extra:{go:kind==='meal'?'add':'today'}}))});
+ return true}
+[['rMeal','meal'],['rWater','water']].forEach(([id,kind])=>{$(id).onchange=async()=>{const on=$(id).checked;let ok=false;
+ try{ok=await setRem(kind,on)}catch(e){console.warn('rem',e);toast('یاد دہانی نہیں لگ سکی۔')}
+ if(on&&!ok)$(id).checked=false;S.prof[id]=on&&ok;put('profile');if(on&&ok)toast(kind==='meal'?'کھانے کی یاد دہانی لگ گئی':'پانی کی یاد دہانی لگ گئی')}});
+
+/* نیا ورژن: GitHub پر تازہ APK ہو تو "آج" میں اطلاع */
+async function checkUpdate(){if(!NATIVE||!BUILD)return;let seen=0;try{seen=+localStorage.getItem('kcal-updn')||0}catch(e){}
+ if(seen>BUILD)$('upd').hidden=false;
+ try{const last=+localStorage.getItem('kcal-upd')||0;if(Date.now()-last<6*36e5)return;localStorage.setItem('kcal-upd',String(Date.now()));
+  const r=await fetch('https://api.github.com/repos/muhammadraxaa-cell/calorie-hisab/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;
+  const j=await r.json(),m=String(j.body||'').match(/build:(\d+)/),n=m?+m[1]:0;if(n>BUILD){localStorage.setItem('kcal-updn',String(n));$('upd').hidden=false}}catch(e){console.warn('upd',e)}}
+
+/* دن بدلنا (ایپ رات بھر کھلی رہے) اور واپس آنے پر تازہ کرنا */
+let hiddenAt=0;
+function refreshDay(){const t=keyOf(new Date());if(t===today)return false;const was=S.view===today;today=t;if(was)S.view=t;S.ed=null;return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();if(mirT)mirNow();return}
+ refreshDay();if(hiddenAt&&Date.now()-hiddenAt>30*6e4)S.meal=guessMeal();stepBusy={};render();checkUpdate()});
+setInterval(()=>{if(refreshDay()){S.meal=guessMeal();render()}},6e4);
+
+/* کی بورڈ کھلا ہو تو نیچے کے بٹن چھپیں */
+const isField=el=>!!(el&&el.matches&&el.matches('textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])'));
+document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing')},80));
 
 lsLoad();S.ghee=S.prof.ghee||'n';S.meal=guessMeal();fillProf();go(location.hash.slice(1)||'today');
-if(window.claude?.use){connect();initAI()}else aiOff('');
+if(window.claude?.use){$('bNote').textContent='آپ کا ریکارڈ آپ کے Claude اکاؤنٹ میں محفوظ ہوتا ہے۔ اضافی حفاظت کے لیے کاپی کر کے کہیں رکھ لیں، اور ضرورت پڑے تو یہاں چسپاں کر کے واپس لائیں۔';connect();initAI()}else aiOff('');
+if(NATIVE){checkUpdate();mirrorStart()}
 if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
 }
 </script>
