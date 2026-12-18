@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4b324">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>کیلوری حساب</title>
+<meta name="claude:search" content="A calorie tracker in Urdu with a built-in list of Pakistani foods. Search or type what you ate, drank or how you exercised; common dishes add instantly and Claude estimates the rest, with a ghee level choice and a confidence mark. Four tabs: today (saffron ring of remaining calories, water glasses, meal log), add food (favourites, recent foods, repeat yesterday's meal), reports (7 and 30 day charts, weight line) and profile with Ramzan mode and backup. Similar to a food diary or calorie counter app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100a);--ink:light-dark(#21170a,#f6eee2);--mut:light-dark(#6d5f4c,#b9a98f);--sun:light-dark(#f4b324,#d99a12);--card:light-dark(#fbf3e3,#221a10);--line:light-dark(#eadcc2,#3b2f1f);--chili:light-dark(#d13a2c,#ff6a55);--water:light-dark(#1f78d1,#5aa8f5);--leaf:light-dark(#2f7d32,#7cc47f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.8 "Noto Naskh Arabic","Noto Nastaliq Urdu",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;font-weight:700;margin:0;line-height:1.9}
+h1{font-size:clamp(30px,6vw,44px)}h2{font-size:24px;margin-bottom:8px}
+.n{font-family:Outfit,system-ui,sans-serif;font-weight:700;direction:ltr;unicode-bidi:isolate}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg)}
+.pri:disabled{opacity:.5;cursor:wait}
+.big-btn{width:100%;min-height:56px;font-size:19px;border-radius:16px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px}
+textarea{min-height:84px;resize:vertical;line-height:1.9}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.band{padding-block:clamp(18px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.narrow{max-width:760px;margin:0 auto}
+#top{background:var(--sun);color:#21170a}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.dnav{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.08);border-radius:14px;padding:4px}
+.dnav button{background:transparent;color:inherit;min-width:44px;padding:0 10px}
+.dnav span{min-width:7.5em;text-align:center;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;margin-top:12px}
+.ring{position:relative;max-width:340px;width:100%;margin:0 auto}
+.ring svg{display:block;width:100%;height:auto}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .big{font-size:clamp(44px,11vw,68px);line-height:1}
+.ring .lab{font-size:16px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:rgba(255,255,255,.35);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.2}
+.stat small{font-size:14px}
+.macros{margin-top:14px;display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px}
+.track{height:12px;background:rgba(0,0,0,.12);border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px}
+.water{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.water button{width:40px;min-width:40px;height:48px;padding:0;background:transparent;border-radius:8px}
+.water svg{width:30px;height:40px}
+.water .wt{font-size:14px;margin-inline-start:6px}
+.quick{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.quick .pri{background:#21170a;color:#fff6e0;min-height:52px;font-size:18px;flex:1 1 220px}
+.card{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,24px)}
+.card+.card{margin-top:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{background:var(--bg);border:1.5px solid var(--line);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card .row button:not(.pri){background:var(--bg);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{display:inline-flex;gap:8px;align-items:center;background:var(--bg);border:1.5px solid var(--line);font-weight:400;font-size:15px;min-height:40px;padding:0 12px}
+.chips button .n{font-size:13px;color:var(--mut);font-weight:500}
+.chips .dash{border-style:dashed;background:transparent}
+.tog{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin:0}
+.tog input{width:22px;min-height:22px;height:22px}
+.sub-h{font-size:15px;font-weight:700;margin-top:18px;color:var(--mut)}
+.hits{margin-top:8px;background:var(--bg);border-radius:14px;border:1.5px solid var(--line)}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line)}
+.hit:last-child{border-bottom:0}
+.hit .nm{font-weight:600}
+.hit .sub{font-size:13px;color:var(--mut)}
+.hit button{background:var(--leaf);color:#fff;min-width:56px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it .nm{font-weight:600;background:none;padding:0;min-height:0;text-align:start;border-radius:0;font-size:16px}
+.it .sub{font-size:14px;color:var(--mut)}
+.it .kc{font-size:18px}
+.it.ex .kc{color:var(--chili)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--mut);color:var(--mut);border-radius:8px;padding:0 6px;margin-inline-start:6px;line-height:1.7;vertical-align:middle}
+.star{color:var(--sun)}
+.ed{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}
+.ed button{min-height:40px;background:var(--bg);border:1.5px solid var(--line);font-size:15px}
+.x{background:transparent;min-width:44px;padding:0;font-size:22px;color:var(--mut)}
+.meal{margin-top:14px}
+.meal h3{font-size:19px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.meal h3 .n{font-size:16px}
+.empty{color:var(--mut);font-size:15px;padding:8px 0}
+.err{color:var(--chili);font-size:15px;margin-top:8px}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.ok{background:light-dark(#eaf5e6,#1d2a18);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
+.src a{color:var(--water);font-size:14px;display:inline-block;margin-inline-end:10px}
+.banner{background:#21170a;color:#fff6e0;border-radius:16px;padding:12px 16px;margin-top:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner button{background:var(--sun);color:#21170a}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#rep{background:var(--ink);color:var(--bg)}
+#rep .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:start}
+.wk{display:grid;gap:10px}
+.wd{display:grid;grid-template-columns:4.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.wd.on{font-weight:700}
+.wb{position:relative;height:30px}
+.wb i{position:absolute;inset-inline-start:0;height:13px;border-radius:6px}
+.wb .e{top:0;background:var(--sun)}
+.wb .b{top:16px;background:var(--chili)}
+.wb .t{position:absolute;top:-3px;bottom:-3px;width:2px;background:currentColor;opacity:.6}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:10px;opacity:.85}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:middle;background:var(--c)}
+.sum b{display:block;font-size:clamp(34px,7vw,52px);line-height:1.15}
+.sum p{margin:0 0 18px;opacity:.85}
+.mon{position:relative;display:flex;align-items:flex-end;gap:2px;height:180px;margin-top:10px;direction:ltr}
+.mon i{flex:1;background:var(--sun);border-radius:3px 3px 0 0;min-height:2px}
+.mon i.over{background:var(--chili)}
+.mon i.none{background:var(--line)}
+.mon .tl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.6}
+.monx{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);direction:ltr}
+#wsvg{display:block;width:100%;height:200px;margin-top:8px}
+#toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:none;gap:8px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9;max-width:calc(100% - 32px)}
+#toast button{background:var(--sun);color:#21170a}
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:var(--bg);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+#nav button{background:transparent;display:grid;justify-items:center;gap:0;font-size:13px;min-height:58px;padding:2px 4px;color:var(--mut);font-weight:600;line-height:1.5}
+#nav svg{width:26px;height:26px}
+#nav button[aria-current=page]{color:var(--ink)}
+#nav button[aria-current=page] svg{background:var(--sun);border-radius:10px;color:#21170a}
+#nav .plus svg{background:var(--ink);color:var(--bg);border-radius:50%;width:34px;height:34px;padding:4px}
+.foot{font-size:14px;color:var(--mut)}
+@media(max-width:860px){#rep .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}.ring{max-width:260px}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.track i,#arc,.wb i,.mon i{transition:all .5s ease}}
+</style>
+</head>
+<body>
+
+<!-- آج -->
+<div class="view" id="v-today">
+<header id="top" class="band">
+ <div class="wrap">
+  <div class="bar">
+   <h1>کیلوری حساب</h1>
+   <div class="dnav"><button class="dPrev" aria-label="پچھلا دن">›</button><span class="dLab">آج</span><button class="dNext" aria-label="اگلا دن">‹</button></div>
+  </div>
+  <div class="banner" id="onb" hidden><span>اپنا قد، وزن اور عمر ڈالیں تاکہ روزانہ ہدف آپ کے جسم کے حساب سے بنے۔ ابھی 2000 فرض ہے۔</span><button data-go="me">ہدف بنائیں</button></div>
+  <div class="hero">
+   <div class="ring">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+     <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(0,0,0,.13)" stroke-width="18"/>
+     <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="#21170a" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 528" transform="rotate(-90 100 100)"/>
+    </svg>
+    <div class="mid"><div class="big n" id="left">0</div><div class="lab" id="leftLab">کیلوری باقی</div></div>
+   </div>
+   <div>
+    <div class="stats">
+     <div class="stat"><small>کھایا</small><b class="n" id="sEat">0</b></div>
+     <div class="stat"><small>جلایا</small><b class="n" id="sBurn">0</b></div>
+     <div class="stat"><small>روزانہ ہدف</small><b class="n" id="sTgt">0</b></div>
+    </div>
+    <div class="macros" id="macros"></div>
+    <div class="water" id="water"></div>
+    <div class="quick"><button class="pri" data-go="add">+ کھانا یا ورزش ڈالیں</button></div>
+   </div>
+  </div>
+ </div>
+</header>
+<div class="band"><div class="narrow">
+ <section class="card" aria-labelledby="hLog">
+  <h2 id="hLog">آج کا ریکارڈ</h2>
+  <div class="note" id="saveSt" style="margin-top:-6px">کسی چیز پر ٹیپ کریں تو مقدار بدل سکتے ہیں یا پسندیدہ بنا سکتے ہیں۔</div>
+  <div id="log"></div>
+ </section>
+</div></div>
+</div>
+
+<!-- شامل کریں -->
+<div class="view" id="v-add" hidden>
+<div class="band"><div class="narrow">
+ <div class="bar"><h1>کیا کھایا؟</h1><div class="dnav"><button class="dPrev" aria-label="پچھلا دن">›</button><span class="dLab">آج</span><button class="dNext" aria-label="اگلا دن">‹</button></div></div>
+ <section class="card" aria-label="کھانا ڈالیں">
+  <div class="seg" id="mealSeg" role="group" aria-label="کس وقت کا کھانا"></div>
+  <label for="q">کھانا تلاش کریں، یا جیسے بولتے ہیں ویسے پوری بات لکھیں</label>
+  <textarea id="q" rows="2" placeholder="2 روٹی، چکن سالن، 1 کپ چائے، 2 گلاس پانی، 30 منٹ واک"></textarea>
+  <div class="note" style="margin-top:2px">بولنا آسان ہو تو کی بورڈ کا مائیک دبا کر بولیں۔</div>
+  <div class="hits" id="hits" hidden></div>
+  <div class="row">
+   <button class="pri big-btn" id="go">حساب لگائیں اور شامل کریں</button>
+  </div>
+  <div class="row">
+   <button id="stop" hidden>روکیں</button>
+   <button id="photoBtn" hidden>تصویر سے حساب</button>
+   <input type="file" id="photo" accept="image/*" hidden>
+   <label class="tog" id="webWrap" hidden><input type="checkbox" id="web"> برانڈ یا ریسٹورنٹ کی چیز ہے تو انٹرنیٹ سے دیکھیں</label>
+  </div>
+  <div class="sub-h">سالن میں گھی/تیل</div>
+  <div class="seg" id="gheeSeg" role="group" aria-label="سالن میں گھی"></div>
+  <div id="aiMsg" class="note" aria-live="polite"></div>
+
+  <div id="favBox"><div class="sub-h">پسندیدہ، ایک ٹیپ میں</div><div class="chips" id="favs"></div></div>
+  <div id="recBox"><div class="sub-h">حال ہی میں کھایا</div><div class="chips" id="recent"></div></div>
+  <div class="chips" id="rep1"></div>
+
+  <details id="manual">
+   <summary>خود نمبر لکھیں، یا ورزش چنیں</summary>
+   <div class="g2">
+    <div><label for="mName">کھانے کا نام</label><input id="mName"></div>
+    <div><label for="mKcal">کیلوری</label><input id="mKcal" type="number" inputmode="numeric" min="0"></div>
+   </div>
+   <div class="g3" style="margin-top:8px">
+    <div><label for="mP">پروٹین (گرام)</label><input id="mP" type="number" inputmode="numeric" min="0"></div>
+    <div><label for="mC">کاربز (گرام)</label><input id="mC" type="number" inputmode="numeric" min="0"></div>
+    <div><label for="mF">چکنائی (گرام)</label><input id="mF" type="number" inputmode="numeric" min="0"></div>
+   </div>
+   <div class="row"><button id="mAdd">کھانا شامل کریں</button></div>
+   <div class="g2" style="margin-top:14px">
+    <div><label for="eAct">ورزش</label><select id="eAct"></select></div>
+    <div><label for="eMin">منٹ</label><input id="eMin" type="number" inputmode="numeric" min="0" value="30"></div>
+   </div>
+   <div class="row"><button id="eAdd">ورزش شامل کریں</button></div>
+  </details>
+ </section>
+</div></div>
+</div>
+
+<!-- رپورٹ -->
+<div class="view" id="v-report" hidden>
+<section id="rep" class="band" aria-labelledby="hWeek">
+ <div class="wrap">
+  <div>
+   <h2 id="hWeek">پچھلے سات دن</h2>
+   <div class="wk" id="wk"></div>
+   <div class="key"><span style="--c:var(--sun)">کھایا</span><span style="--c:var(--chili)">جلایا</span><span>| روزانہ ہدف</span></div>
+  </div>
+  <div class="sum" id="sum"></div>
+ </div>
+</section>
+<div class="band"><div class="wrap">
+ <section class="card" aria-labelledby="hMon">
+  <h2 id="hMon">پچھلے 30 دن</h2>
+  <p class="note" id="monNote" style="margin-top:-6px"></p>
+  <div class="mon" id="mon"></div>
+  <div class="monx" id="monx"></div>
+  <div class="key" style="opacity:1"><span style="--c:var(--sun)">ہدف کے اندر</span><span style="--c:var(--chili)">ہدف سے زیادہ</span><span>- - روزانہ ہدف</span></div>
+ </section>
+ <section class="card" aria-labelledby="hWt">
+  <h2 id="hWt">وزن</h2>
+  <p class="note" id="wtNote" style="margin-top:-6px"></p>
+  <svg id="wsvg" role="img" aria-label="وزن کا گراف"></svg>
+  <div class="row"><div style="flex:1 1 160px"><label for="wIn">آج کا وزن (کلو)</label><input id="wIn" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div><button class="pri" id="wSave" style="align-self:flex-end">وزن محفوظ کریں</button></div>
+ </section>
+</div></div>
+</div>
+
+<!-- میں -->
+<div class="view" id="v-me" hidden>
+<div class="band"><div class="narrow">
+ <section class="card" aria-labelledby="hProf">
+  <h2 id="hProf">آپ کی پروفائل</h2>
+  <p class="note" id="profNote"></p>
+  <div class="g3">
+   <div><label for="pAge">عمر (سال)</label><input id="pAge" type="number" inputmode="numeric" min="10" max="100"></div>
+   <div><label for="pSex">جنس</label><select id="pSex"><option value="m">مرد</option><option value="f">عورت</option></select></div>
+   <div><label for="pWt">وزن (کلو)</label><input id="pWt" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div>
+   <div><label for="pFt">قد: فٹ</label><input id="pFt" type="number" inputmode="numeric" min="3" max="8" placeholder="5"></div>
+   <div><label for="pIn">قد: انچ</label><input id="pIn" type="number" inputmode="decimal" min="0" max="11.9" step="0.5" placeholder="8"></div>
+   <div><label for="pAct">روزمرہ سرگرمی</label><select id="pAct">
+    <option value="1.2">زیادہ تر بیٹھے رہنا</option><option value="1.375">ہلکی (ہفتے میں 1 سے 3 دن ورزش)</option><option value="1.55">درمیانی (3 سے 5 دن)</option><option value="1.725">زیادہ (6 سے 7 دن)</option></select></div>
+   <div><label for="pGoal">مقصد</label><select id="pGoal"><option value="-500">وزن کم کرنا</option><option value="0">وزن برقرار رکھنا</option><option value="300">وزن بڑھانا</option></select></div>
+  </div>
+  <div class="row"><button class="pri" id="pSave">محفوظ کریں</button><span class="note" id="pMsg"></span></div>
+  <p class="foot">ہدف کا فارمولا: Mifflin-St Jeor سے بنیادی کیلوری، سرگرمی سے ضرب، پھر مقصد کے حساب سے کمی یا اضافہ۔ ورزش کی کیلوری MET قدروں سے۔ یہ اندازے ہیں، ڈاکٹری مشورہ نہیں۔</p>
+ </section>
+ <section class="card" aria-labelledby="hSet">
+  <h2 id="hSet">ترتیبات</h2>
+  <label class="tog"><input type="checkbox" id="sRam"> رمضان موڈ: کھانے کے خانے سحری اور افطار بن جائیں</label>
+  <div style="margin-top:12px"><label for="sGhee">آپ کے گھر کے سالن میں عموماً گھی/تیل</label><select id="sGhee"><option value="l">کم</option><option value="n">عام</option><option value="h">زیادہ</option></select></div>
+  <div class="sub-h">ڈیٹا کا بیک اپ</div>
+  <p class="note" style="margin-top:0">آپ کا ریکارڈ اسی فون میں محفوظ ہوتا ہے۔ اضافی حفاظت کے لیے کاپی کر کے کہیں رکھ لیں، اور ضرورت پڑے تو یہاں چسپاں کر کے واپس لائیں۔</p>
+  <div class="row"><button id="bCopy">سارا ڈیٹا کاپی کریں</button><span class="note" id="bMsg"></span></div>
+  <details><summary>بیک اپ سے واپس لائیں</summary><textarea id="bIn" placeholder="کاپی کیا ہوا ڈیٹا یہاں چسپاں کریں"></textarea><div class="row"><button id="bLoad">واپس لائیں</button></div></details>
+ </section>
+</div></div>
+</div>
+
+<nav id="nav" aria-label="اسکرینیں">
+ <button data-go="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>آج</button>
+ <button data-go="add" class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>شامل کریں</button>
+ <button data-go="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>رپورٹ</button>
+ <button data-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>میں</button>
+</nav>
+
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo">واپس لائیں</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Math.max(0,Math.round(+v||0));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const DAYS=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
+const MONTHS=['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+const ACTS=[['پیدل چلنا (عام رفتار)',3.5],['تیز واک',5],['دوڑنا',9.8],['سائیکل چلانا',7.5],['جم / ویٹ ٹریننگ',6],['کرکٹ',5],['فٹبال',7],['تیراکی',7],['یوگا',2.5],['رسی کودنا',11],['سیڑھیاں چڑھنا',8],['گھر کا کام',3.3],['نماز (تراویح)',2.5]];
+const GHEE=[['l','کم'],['n','عام'],['h','زیادہ']],GF={l:.6,n:1,h:1.4};
+
+/* پاکستانی کھانوں کی فہرست: نام | دوسرے نام | مقدار | کیلوری | پروٹین | کاربز | چکنائی | g = سالن/تلا ہوا (گھی کے حساب سے بدلے)
+   قدریں عام گھریلو پاکستانی مقدار کے اندازے ہیں (USDA اور جنوبی ایشیائی غذائی جدولوں کی بنیاد پر) */
+const FOOD_TXT=`روٹی|چپاتی,پھلکا,roti,chapati,phulka|1 درمیانی|120|4|25|1|
+گھی والی روٹی|چپڑی روٹی,roti ghee|1 درمیانی|165|4|25|5|g
+تندوری روٹی|tandoori roti|1 عدد|200|7|40|1|
+پراٹھا|سادہ پراٹھا,paratha|1 عدد|300|5|36|15|g
+آلو والا پراٹھا|آلو پراٹھا,aloo paratha|1 عدد|360|7|48|16|g
+مولی والا پراٹھا|مولی پراٹھا,mooli paratha|1 عدد|320|6|42|14|g
+قیمہ پراٹھا|keema paratha|1 عدد|420|16|40|22|g
+لچھا پراٹھا|lachha paratha|1 عدد|330|5|38|18|g
+نان|سادہ نان,naan|1 عدد|290|9|52|5|
+روغنی نان|roghni naan|1 عدد|360|10|55|11|
+کلچہ|kulcha|1 عدد|280|8|50|5|
+شیرمال|sheermal|1 عدد|320|7|48|11|
+باقر خانی|بقرخانی,bakarkhani|1 عدد|250|5|32|11|
+پوری|puri|1 عدد|110|2|12|6|g
+باجرے کی روٹی|bajra roti|1 عدد|150|4|28|2|
+مکئی کی روٹی|makai roti,makki roti|1 عدد|160|3|30|3|
+ڈبل روٹی|بریڈ,سفید بریڈ,bread|1 سلائس|70|2|13|1|
+براؤن بریڈ|brown bread|1 سلائس|70|3|12|1|
+بن|bun|1 عدد|150|5|27|3|
+رس|rusk|1 عدد|45|1|8|1|
+سادہ چاول|ابلے چاول,چاول,rice,chawal|1 پلیٹ (ڈیڑھ کپ)|300|6|66|1|
+چکن بریانی|بریانی,biryani,chicken biryani|1 پلیٹ|600|28|70|22|g
+بیف بریانی|مٹن بریانی,beef biryani,mutton biryani|1 پلیٹ|680|30|70|28|g
+سندھی بریانی|sindhi biryani|1 پلیٹ|650|28|72|26|g
+چکن پلاؤ|پلاؤ,pulao,chicken pulao|1 پلیٹ|520|24|68|16|g
+یخنی پلاؤ|بیف پلاؤ,beef pulao,yakhni pulao|1 پلیٹ|580|26|68|20|g
+مٹر پلاؤ|matar pulao|1 پلیٹ|420|9|70|11|g
+چنا پلاؤ|chana pulao|1 پلیٹ|450|13|72|12|g
+کھچڑی|khichdi|1 پلیٹ|350|12|55|9|g
+دال چاول|daal chawal|1 پلیٹ|480|16|80|10|g
+فرائیڈ رائس|fried rice|1 پلیٹ|520|14|70|20|g
+چاؤمین|chowmein|1 پلیٹ|450|15|60|16|g
+میکرونی|macaroni|1 پلیٹ|400|14|55|14|g
+زردہ|zarda|1 پیالی|380|4|70|10|
+دال ماش|ماش کی دال,daal mash|1 پیالی|260|13|28|11|g
+دال مونگ|مونگ کی دال,moong daal|1 پیالی|220|13|30|6|g
+دال چنا|چنے کی دال,chana daal|1 پیالی|260|14|35|8|g
+دال مسور|مسور کی دال,masoor daal|1 پیالی|230|14|30|6|g
+لوبیا|lobia,rajma|1 پیالی|260|13|35|8|g
+چنے|چنے کا سالن,چھولے,chana,chole|1 پیالی|290|12|38|10|g
+آلو کی بھجیا|آلو,aloo bhujia|1 پیالی|230|4|30|11|g
+آلو گوبھی|aloo gobi|1 پیالی|200|5|24|10|g
+آلو مٹر|aloo matar|1 پیالی|220|7|28|9|g
+بھنڈی|bhindi,okra|1 پیالی|180|4|15|12|g
+کریلے|karela|1 پیالی|170|4|14|11|g
+ساگ|سرسوں کا ساگ,saag|1 پیالی|200|7|12|14|g
+پالک آلو|palak aloo|1 پیالی|190|6|20|10|g
+پالک پنیر|palak paneer|1 پیالی|320|15|10|25|g
+مکس سبزی|سبزی,mix sabzi,vegetable|1 پیالی|180|5|18|10|g
+کدو|لوکی,ghiya,kaddu,lauki|1 پیالی|140|3|14|8|g
+ٹینڈے|tinday|1 پیالی|140|3|12|9|g
+بینگن کا بھرتا|بینگن,baingan,bharta|1 پیالی|180|4|15|12|g
+دال گوشت|daal gosht|1 پیالی|330|22|20|18|g
+حلیم|haleem|1 پیالی|380|25|30|18|g
+چکن سالن|چکن کا سالن,chicken salan,chicken curry|1 پیالی (2 بوٹیاں)|330|28|8|20|g
+چکن کڑاہی|کڑاہی,chicken karahi|1 پیالی|400|30|6|28|g
+مٹن کڑاہی|mutton karahi|1 پیالی|480|30|6|37|g
+چکن ہانڈی|chicken handi|1 پیالی|420|28|8|30|g
+بٹر چکن|butter chicken|1 پیالی|450|28|12|32|g
+قورمہ|بیف قورمہ,qorma,korma|1 پیالی|450|30|10|32|g
+مٹن قورمہ|mutton qorma|1 پیالی|480|28|10|36|g
+آلو گوشت|aloo gosht|1 پیالی|380|22|18|24|g
+قیمہ|keema,qeema|1 پیالی|400|26|8|29|g
+قیمہ مٹر|قیمہ آلو,keema matar|1 پیالی|380|23|14|26|g
+نہاری|nihari|1 پیالی|500|30|10|38|g
+پائے|paye|1 پیالی|450|25|5|37|g
+کلیجی|kaleji,liver|1 پیالی|300|25|5|20|g
+مچھلی کا سالن|fish curry|1 پیالی|300|26|6|19|g
+مچھلی فرائی|تلی مچھلی,fish fry,fried fish|1 ٹکڑا (150 گرام)|350|26|12|22|g
+جھینگے|prawns|1 پیالی|250|25|5|14|g
+انڈے کا سالن|egg curry|1 پیالی (2 انڈے)|300|14|8|23|g
+چکن تکہ|تکہ,chicken tikka|1 لیگ پیس|250|30|3|13|
+تندوری چکن|چکن روسٹ,tandoori chicken|1 لیگ پیس|260|28|3|15|
+بیف تکہ بوٹی|تکہ بوٹی,tikka boti|6 بوٹیاں|300|30|3|19|
+سیخ کباب|seekh kabab|1 عدد|150|11|3|11|
+چپلی کباب|chapli kabab|1 عدد|300|18|8|22|g
+شامی کباب|shami kabab|1 عدد|150|9|8|9|g
+چکن بروسٹ|بروسٹ,broast|1 پیس|400|25|15|26|g
+ابلا انڈا|انڈا,boiled egg,egg|1 عدد|75|6|1|5|
+فرائی انڈا|fried egg|1 عدد|110|6|1|9|g
+آملیٹ|omelette|1 انڈا|130|7|2|10|g
+انڈا بھرجی|egg bhurji|2 انڈے|240|13|4|19|g
+ابلی چکن بریسٹ|چکن بریسٹ,chicken breast|100 گرام|165|31|0|4|
+یخنی|soup,yakhni|1 پیالی|60|6|2|3|
+چکن کارن سوپ|corn soup|1 پیالی|150|8|18|5|
+سموسہ|آلو سموسہ,samosa|1 عدد|260|4|28|15|g
+قیمہ سموسہ|keema samosa|1 عدد|280|8|22|18|g
+پکوڑے|pakora,pakoray|5 عدد|250|6|22|15|g
+رول پراٹھا|paratha roll|1 عدد|550|22|50|29|g
+شوارما|shawarma|1 عدد|500|25|50|22|g
+زنگر برگر|zinger burger|1 عدد|600|28|55|30|g
+برگر|beef burger,burger|1 عدد|500|25|40|26|g
+بن کباب|bun kabab|1 عدد|400|15|45|17|g
+پیزا|pizza|1 سلائس|280|12|32|11|
+فرائز|چپس فرائز,fries|1 درمیانی|350|4|44|17|g
+نگٹس|nuggets|6 عدد|290|15|17|18|g
+سینڈوچ|sandwich|1 عدد|300|12|30|14|
+پیٹیز|patties|1 عدد|300|6|25|20|g
+دہی بھلے|dahi bhallay|1 پلیٹ|350|11|45|14|
+چنا چاٹ|chana chaat|1 پلیٹ|250|10|40|6|
+فروٹ چاٹ|fruit chaat|1 پیالی|150|2|36|1|
+گول گپے|پانی پوری,gol gappay|6 عدد|200|4|30|7|g
+نمکو|nimco|30 گرام|160|4|15|10|
+چپس|lays,chips|1 چھوٹا پیکٹ|160|2|15|10|
+بسکٹ|biscuit|2 عدد|90|1|13|4|
+کیک|cake|1 سلائس|350|4|50|15|
+بھٹہ|مکئی,corn,bhutta|1 عدد|150|5|30|2|
+حلوہ پوری|halwa puri|2 پوری، حلوہ، چنے|900|18|100|47|g
+سوجی کا حلوہ|حلوہ,suji halwa|1 پیالی|400|5|50|20|
+گاجر کا حلوہ|gajar halwa|1 پیالی|350|7|45|16|
+کھیر|kheer|1 پیالی|300|8|45|10|
+فیرنی|firni|1 پیالی|250|7|38|8|
+شیر خرما|sheer khurma|1 پیالی|400|10|45|20|
+کسٹرڈ|custard|1 پیالی|250|7|38|8|
+آئس کریم|ice cream|1 کپ|270|5|32|14|
+گلاب جامن|gulab jamun|1 عدد|150|2|20|7|
+رس ملائی|ras malai|1 عدد|170|6|18|8|
+جلیبی|jalebi|2 عدد|300|2|50|11|g
+برفی|barfi|1 عدد|140|3|18|6|
+لڈو|laddu|1 عدد|180|3|22|9|
+چائے|دودھ پتی,chai,tea|1 کپ (1 چمچ چینی)|110|3|14|4|
+پھیکی چائے|بغیر چینی چائے,chai no sugar|1 کپ|70|3|5|4|
+قہوہ|سبز چائے,گرین ٹی,green tea,kehwa|1 کپ|2|0|0|0|
+کافی|coffee|1 کپ (دودھ والی)|120|4|14|5|
+دودھ|milk|1 گلاس (250 ملی)|160|8|12|9|
+میٹھی لسی|لسی,lassi|1 گلاس|250|8|38|7|
+نمکین لسی|salty lassi|1 گلاس|120|7|10|6|
+کولڈ ڈرنک|پیپسی,کوک,سپرائٹ,coke,pepsi,cold drink|1 گلاس/کین (330 ملی)|140|0|35|0|
+ڈائٹ کولڈ ڈرنک|diet coke|1 کین|1|0|0|0|
+جوس|ڈبے کا جوس,juice|1 ڈبہ (250 ملی)|120|0|30|0|
+مینگو شیک|آم کا شیک,mango shake|1 گلاس|300|7|50|8|
+بنانا شیک|کیلے کا شیک,banana shake|1 گلاس|280|8|48|7|
+روح افزا|شربت,rooh afza,sharbat|1 گلاس|100|0|25|0|
+گنے کا رس|sugarcane juice|1 گلاس|180|0|45|0|
+لیموں پانی|سکنجبین,nimbu pani|1 گلاس|60|0|15|0|
+پروٹین شیک|protein shake|1 اسکوپ پانی میں|120|24|3|1|
+دہی|yogurt,dahi|1 پیالی (200 گرام)|120|7|9|6|
+رائتہ|raita|1 پیالی|100|5|8|5|
+کیلا|banana|1 درمیانہ|105|1|27|0|
+سیب|apple|1 درمیانہ|95|0|25|0|
+آم|mango|1 درمیانہ|200|3|50|1|
+کینو|مالٹا,orange,kinnow|1 عدد|60|1|15|0|
+امرود|guava|1 عدد|70|3|14|1|
+انگور|grapes|1 پیالی|100|1|27|0|
+تربوز|watermelon|1 بڑی قاش|85|2|21|0|
+خربوزہ|melon|1 پیالی|60|1|14|0|
+پپیتا|papaya|1 پیالی|60|1|15|0|
+کھجور|dates,khajoor|1 عدد|25|0|7|0|
+آڑو|peach|1 عدد|60|1|14|0|
+ناشپاتی|pear|1 عدد|100|1|27|0|
+انار|pomegranate|1 درمیانہ|230|5|52|3|
+خوبانی|apricot|3 عدد|50|1|12|0|
+چیکو|chikoo|1 عدد|80|0|20|1|
+لیچی|lychee|10 عدد|65|1|16|0|
+اسٹرابیری|strawberry|1 پیالی|50|1|12|0|
+کھیرا|cucumber|1 عدد|30|1|6|0|
+سلاد|salad|1 پلیٹ|40|2|8|0|
+گاجر|carrot|1 عدد|25|1|6|0|
+بادام|almonds|10 عدد|70|3|2|6|
+اخروٹ|walnuts|5 عدد|130|3|3|13|
+مونگ پھلی|peanuts|1 مٹھی (30 گرام)|170|7|5|14|
+کاجو|cashew|10 عدد|90|3|5|7|
+پستہ|pistachio|20 عدد|80|3|4|6|
+کشمش|raisins|1 بڑا چمچ|45|0|12|0|
+کارن فلیکس|cornflakes|1 پیالی دودھ کے ساتھ|250|8|42|5|
+دلیہ|daliya,porridge|1 پیالی (دودھ والا)|250|10|38|6|
+اوٹس|oats|1 پیالی پکا ہوا|160|6|27|3|
+مکھن|butter|1 چمچ|100|0|0|11|
+گھی|ghee|1 بڑا چمچ|120|0|0|14|
+تیل|oil|1 بڑا چمچ|120|0|0|14|
+جیم|jam|1 چمچ|50|0|13|0|
+شہد|honey|1 چمچ|60|0|17|0|
+چینی|sugar|1 چائے کا چمچ|20|0|5|0|
+پنیر|چیز,cheese|1 سلائس|70|4|1|5|
+پینٹ بٹر|peanut butter|1 بڑا چمچ|95|4|3|8|
+اچار|achar,pickle|1 چمچ|40|0|1|4|
+چٹنی|chutney|1 چمچ|15|0|3|0|
+پاپڑ|papad|1 عدد|40|2|6|1|
+انڈا پراٹھا|egg paratha|1 عدد|380|12|36|21|g
+چکن پراٹھا|chicken paratha|1 عدد|420|18|38|22|g
+پنیر پراٹھا|paneer paratha|1 عدد|400|14|38|21|g
+گوبھی پراٹھا|gobi paratha|1 عدد|320|6|42|14|g
+آٹے کی روٹی بڑی|بڑی روٹی,large roti|1 بڑی|180|6|37|1|
+آدھی روٹی|half roti|آدھی|60|2|12|1|
+خمیری روٹی|khameeri roti|1 عدد|220|7|42|2|
+تافتان|taftan|1 عدد|330|9|50|10|
+گارلک نان|garlic naan|1 عدد|320|9|52|8|
+پنیر نان|cheese naan|1 عدد|450|16|52|19|
+کیما نان|keema naan|1 عدد|480|20|55|20|
+پیٹا بریڈ|pita|1 عدد|165|5|33|1|
+پاپے|papay|2 عدد|120|2|16|5|
+بند مکھن|bun maska|1 عدد|260|5|28|14|
+کروسینٹ|croissant|1 عدد|230|5|26|12|
+پراٹھا رول انڈا|egg roll|1 عدد|450|15|45|23|g
+براؤن چاول|brown rice|1 پلیٹ|330|7|70|3|
+جیرہ چاول|zeera rice|1 پلیٹ|360|6|66|8|g
+بیف پلاؤ کابلی|کابلی پلاؤ,kabuli pulao|1 پلیٹ|650|26|80|24|g
+مٹن پلاؤ|mutton pulao|1 پلیٹ|620|26|68|26|g
+سبزی بریانی|veg biryani|1 پلیٹ|480|10|75|15|g
+آلو بریانی|aloo biryani|1 پلیٹ|500|9|78|16|g
+مچھلی بریانی|fish biryani|1 پلیٹ|560|26|70|18|g
+دم پخت|dum pukht|1 پیالی|450|30|6|33|g
+تہاری|tahari|1 پلیٹ|450|9|72|14|g
+سفید چنے کا پلاؤ|kabli chana rice|1 پلیٹ|460|13|74|12|g
+میٹھے چاول|meethay chawal|1 پیالی|380|4|70|10|
+اسپگیٹی|spaghetti,pasta|1 پلیٹ|450|16|60|15|g
+نوڈلز|noodles,maggi|1 پیکٹ|380|8|52|15|
+دال ماش خشک|dry mash daal|1 پیالی|300|15|30|13|g
+دال ماش مونگ ملی|مکس دال,mix daal|1 پیالی|240|13|30|8|g
+دال مکھنی|daal makhni|1 پیالی|330|13|30|18|g
+سفید چنے|kabuli chana|1 پیالی|290|12|38|10|g
+کالے چنے|kala chana|1 پیالی|270|13|36|8|g
+چنے کی دال لوکی|daal lauki|1 پیالی|220|11|26|8|g
+آلو میتھی|aloo methi|1 پیالی|210|5|26|10|g
+آلو بینگن|aloo baingan|1 پیالی|200|4|22|11|g
+آلو شملہ مرچ|shimla mirch aloo|1 پیالی|190|4|22|10|g
+آلو ٹماٹر|aloo tamatar|1 پیالی|200|4|26|9|g
+آلو انڈا|aloo anda|1 پیالی|280|11|22|17|g
+دم آلو|dum aloo|1 پیالی|260|4|30|14|g
+بند گوبھی|cabbage,band gobhi|1 پیالی|140|4|14|8|g
+گوبھی گوشت|gobhi gosht|1 پیالی|320|21|10|22|g
+شلجم|turnip,shaljam|1 پیالی|130|3|14|7|g
+شلجم گوشت|shaljam gosht|1 پیالی|300|20|12|20|g
+اروی|arvi|1 پیالی|210|4|26|10|g
+اروی گوشت|arvi gosht|1 پیالی|340|20|20|20|g
+مٹر قیمہ|matar keema|1 پیالی|380|24|14|26|g
+مونگرے|mongray|1 پیالی|160|3|12|11|g
+کچنار گوشت|kachnar|1 پیالی|330|20|12|23|g
+بھنڈی گوشت|bhindi gosht|1 پیالی|340|20|12|24|g
+کریلے گوشت|karela gosht|1 پیالی|340|20|12|24|g
+کریلے قیمہ|karela keema|1 پیالی|360|22|12|25|g
+ساگ گوشت|saag gosht|1 پیالی|350|22|10|25|g
+مشروم|mushroom|1 پیالی|150|5|10|10|g
+مٹر پنیر|matar paneer|1 پیالی|340|15|16|25|g
+کڑھی پکوڑا|کڑھی,kadhi|1 پیالی|260|8|20|17|g
+چکن جلفریزی|jalfrezi|1 پیالی|350|28|10|22|g
+چکن قورمہ|chicken qorma|1 پیالی|400|28|10|28|g
+چکن تکہ مسالہ|tikka masala|1 پیالی|400|28|12|27|g
+چکن ملائی بوٹی|ملائی بوٹی,malai boti|6 بوٹیاں|330|30|4|22|
+چکن ریشمی کباب|reshmi kabab|2 عدد|300|24|4|21|
+چکن سیخ کباب|chicken seekh|1 عدد|120|11|2|8|
+گولا کباب|gola kabab|4 عدد|320|22|4|24|
+بہاری کباب|bihari kabab|1 پلیٹ (150 گرام)|380|30|4|27|
+بیف کڑاہی|beef karahi|1 پیالی|450|30|6|34|g
+بیف نہاری بونگ|بونگ,bong nihari|1 پیالی|550|32|10|42|g
+مغز|maghaz brain|1 پیالی|350|16|4|30|g
+کٹا کٹ|tawa fry,katakat|1 پیالی|450|28|5|35|g
+سجی|sajji|ایک چوتھائی مرغ|450|45|5|28|
+چکن پیس روسٹ|شادی والا روسٹ,roast|1 پیس|350|28|6|24|g
+چرغہ|chargha|ایک چوتھائی مرغ|500|40|10|33|g
+ریسٹورنٹ فرائیڈ چکن|kfc,fried chicken|1 پیس|320|22|11|21|g
+تکہ بوٹی مٹن|mutton tikka|6 بوٹیاں|350|28|2|25|
+بھنا گوشت|bhuna gosht|1 پیالی|460|32|6|34|g
+اوجڑی|ojri|1 پیالی|330|22|6|24|g
+کوفتے|kofta|1 پیالی (4 کوفتے)|420|24|12|30|g
+مرغ چنے|murgh chanay|1 پیالی|380|26|22|20|g
+بیف اسٹیک|steak|150 گرام|350|38|0|22|
+ابلی مچھلی|grilled fish|150 گرام|200|34|0|6|
+تندوری مچھلی|tandoori fish|1 ٹکڑا|260|32|4|13|
+فش اینڈ چپس|fish and chips|1 پلیٹ|700|30|65|36|g
+تلا ہوا جھینگا|fried prawns|6 عدد|280|18|16|16|g
+ٹونا|tuna|1 ڈبہ (100 گرام)|130|28|0|1|
+چکن سوپ|chicken soup|1 پیالی|90|8|6|3|
+ہاٹ اینڈ ساور سوپ|hot and sour|1 پیالی|120|6|14|4|
+دال سوپ|daal soup|1 پیالی|150|9|20|4|
+کلب سینڈوچ|club sandwich|1 پلیٹ|550|25|45|29|
+انڈا سینڈوچ|egg sandwich|1 عدد|300|12|28|15|
+چکن برگر|chicken burger|1 عدد|450|22|42|21|g
+انڈا شامی برگر|anda shami burger|1 عدد|380|15|35|20|g
+شوارما پلیٹ|shawarma platter|1 پلیٹ|800|35|80|38|g
+فلافل|falafel|4 عدد|230|8|20|13|g
+سموسہ چاٹ|samosa chaat|1 پلیٹ|450|12|55|21|g
+آلو چاٹ|aloo chaat|1 پلیٹ|250|4|42|7|
+پاپڑی چاٹ|papri chaat|1 پلیٹ|320|8|40|14|
+بھیل پوری|bhel puri|1 پلیٹ|250|6|40|7|
+کچوری|kachori|1 عدد|200|4|20|12|g
+آلو ٹکی|aloo tikki|1 عدد|150|3|20|7|g
+اسپرنگ رول|spring roll|1 عدد|150|4|16|8|g
+چکن چیز اسٹک|chicken stick|1 عدد|200|10|15|11|g
+مچھلی پکوڑا|fish pakora|5 ٹکڑے|300|20|14|18|g
+پاپ کارن|popcorn|1 پیالہ بڑا|110|3|22|1|
+میٹھے بسکٹ کریم والے|cream biscuit|2 عدد|140|1|19|7|
+نمکین بسکٹ|salted biscuit|4 عدد|130|2|18|6|
+چاکلیٹ|chocolate|1 چھوٹی بار (25 گرام)|135|2|15|8|
+ڈونٹ|donut|1 عدد|260|4|30|14|g
+پیسٹری|pastry|1 عدد|300|4|35|16|
+کپ کیک|cupcake|1 عدد|250|3|35|11|
+پیٹھا|petha|1 ٹکڑا|80|0|20|0|
+گجریلا|gajrela|1 پیالی|330|8|45|13|
+رس گلہ|rasgulla|1 عدد|120|3|25|1|
+چم چم|cham cham|1 عدد|170|4|28|5|
+قلاقند|kalakand|1 ٹکڑا|180|6|20|9|
+سوہن حلوہ|sohan halwa|1 ٹکڑا (30 گرام)|150|2|18|8|
+پتیسہ|patisa|1 ٹکڑا|150|2|18|8|
+مٹھائی مکس|mithai|1 ٹکڑا|160|3|22|7|
+شکر پارے|shakarpare|10 عدد|180|2|25|8|
+نان خطائی|nankhatai|1 عدد|90|1|10|5|
+پنجیری|panjiri|1 پیالی چھوٹی|350|8|35|20|
+قلفی|kulfi|1 عدد|200|5|22|10|
+فالودہ|falooda|1 گلاس|400|8|60|14|
+ربڑی|rabri|1 پیالی چھوٹی|300|9|30|16|
+سویاں|seviyan,vermicelli|1 پیالی|300|7|45|10|
+لب شیریں|lab e shireen|1 پیالی|280|5|45|9|
+ٹرائفل|trifle|1 پیالی|300|6|45|11|
+گڑ|gur,jaggery|1 ٹکڑا (20 گرام)|75|0|19|0|
+گڑ والی چائے|gur chai|1 کپ|120|3|17|4|
+کشمیری چائے|گلابی چائے,kashmiri chai|1 کپ|180|5|18|10|
+دودھ پتی بغیر چینی بڑا کپ|mug chai|1 مگ|110|5|8|6|
+کافی بلیک|black coffee|1 کپ|5|0|1|0|
+کولڈ کافی|cold coffee|1 گلاس|250|7|35|9|
+ملک شیک|milkshake|1 گلاس|300|8|45|9|
+اسٹرابیری شیک|strawberry shake|1 گلاس|280|8|45|8|
+کھجور شیک|dates shake|1 گلاس|350|9|60|8|
+تازہ مالٹے کا جوس|orange juice|1 گلاس|110|2|26|0|
+انار کا جوس|anar juice|1 گلاس|140|0|34|0|
+گاجر کا جوس|carrot juice|1 گلاس|95|2|22|0|
+آلو بخارے کا شربت|aloo bukhara|1 گلاس|120|0|30|0|
+تخم ملنگا شربت|tukh malanga|1 گلاس|110|1|26|1|
+املی کا شربت|imli|1 گلاس|130|0|33|0|
+ستو|sattu|1 گلاس|180|7|30|3|
+انرجی ڈرنک|sting,red bull,energy drink|1 کین|160|0|40|0|
+لال شربت پانی والا|jam e shirin|1 گلاس|110|0|27|0|
+چھاچھ|lassi bina namak,chaach|1 گلاس|60|4|6|2|
+بالائی|malai,cream|1 بڑا چمچ|60|0|1|6|
+دودھ کی بالائی والی دہی|full cream yogurt|1 پیالی|170|8|10|11|
+یونانی دہی|greek yogurt|1 پیالی|130|20|8|1|
+ابلا آلو|boiled potato|1 درمیانہ|130|3|30|0|
+شکر قندی|sweet potato|1 درمیانہ|115|2|27|0|
+ابلی مکئی|sweet corn|1 پیالی|130|5|29|2|
+ابلے چنے|boiled chana|1 پیالی|270|15|45|4|
+بھنے چنے|roasted chana|1 مٹھی (30 گرام)|110|6|18|2|
+مکھانے|makhana|1 پیالی|100|3|20|0|
+آلو بخارا|plum|2 عدد|60|1|15|0|
+جامن|jamun|1 پیالی|80|1|20|0|
+فالسہ|falsa|1 پیالی|80|1|20|0|
+شہتوت|mulberry|1 پیالی|60|2|14|1|
+انجیر خشک|anjeer,fig|2 عدد|95|1|25|0|
+خشک خوبانی|dried apricot|5 عدد|80|1|20|0|
+ناریل|coconut|1 ٹکڑا (40 گرام)|140|1|6|13|
+تل|sesame|1 بڑا چمچ|50|2|2|4|
+السی|flax|1 بڑا چمچ|55|2|3|4|
+چلغوزے|chilgoza,pine nuts|1 مٹھی (30 گرام)|200|4|4|20|
+مکس ڈرائی فروٹ|dry fruit|1 مٹھی (30 گرام)|170|5|8|13|
+پائن ایپل|انناس,pineapple|1 پیالی|80|1|22|0|
+کیوی|kiwi|1 عدد|45|1|10|0|
+ٹماٹر|tomato|1 عدد|20|1|4|0|
+پیاز|onion|1 عدد|45|1|10|0|
+مولی|radish|1 عدد|20|1|4|0|
+کچومر|kachumar salad|1 پیالی|35|1|7|0|
+مایونیز|mayonnaise|1 بڑا چمچ|90|0|0|10|
+کیچپ|ketchup|1 بڑا چمچ|20|0|5|0|
+کنڈینسڈ ملک|condensed milk|1 بڑا چمچ|60|1|10|2|
+نیوٹیلا|nutella|1 بڑا چمچ|100|1|11|6|
+مارجرین|margarine|1 چمچ|75|0|0|8|
+انڈے کی سفیدی|egg white|1 عدد|17|4|0|0|
+ہاف فرائی انڈا|half fry|1 عدد|100|6|1|8|g
+فرنچ ٹوسٹ|french toast|2 سلائس|300|10|30|15|g
+پین کیک|pancake|2 عدد|300|8|40|12|
+میٹھا دلیہ|sweet daliya|1 پیالی|280|8|50|5|
+گندم کا دلیہ نمکین|namkeen daliya|1 پیالی|220|8|35|6|g
+سری پائے|siri paye|1 پیالی|480|26|5|40|g
+بریانی رائتہ والی پلیٹ|biryani raita|1 پلیٹ|700|33|78|27|g`;
+const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[هۃ]/g,'ہ').replace(/[\s\-_.()،,]/g,'');
+const FOOD=FOOD_TXT.trim().split('\n').map(l=>{const[n,a,u,k,p,c,f,g]=l.split('|');const al=(a||'').split(',').filter(Boolean);return{n,u,k:+k,p:+p,c:+c,f:+f,g:g==='g',keys:[n,...al].map(norm)}});
+
+const today=keyOf(new Date());
+let S={prof:{},days:{},view:today,meal:null,tab:'today',ghee:'n',ed:null};
+const ram=()=>!!S.prof.ramzan;
+const MEALS=()=>ram()?[['b','سحری'],['l','دوپہر'],['s','افطار'],['d','رات']]:[['b','ناشتہ'],['l','دوپہر'],['s','شام / اسنیک'],['d','رات']];
+const mealName=m=>MEALS().find(x=>x[0]===m)[1];
+function guessMeal(){const h=new Date().getHours();if(ram())return h<6?'b':h>=17&&h<20?'s':h>=20||h<1?'d':'l';return h<11?'b':h<16?'l':h<19?'s':'d'}
+const day=k=>S.days[k]||{food:[],ex:[],water:0};
+const totals=k=>{const d=day(k);const t={kcal:0,p:0,c:0,f:0,burn:0};d.food.forEach(x=>{t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});d.ex.forEach(x=>t.burn+=x.kcal);return t};
+const profOk=()=>{const p=S.prof;return p.age&&p.wt&&p.ht>=100};
+function target(){const p=S.prof;if(!profOk())return 2000;const bmr=10*p.wt+6.25*p.ht-5*p.age+(p.sex==='f'?-161:5);return Math.max(1200,Math.round((bmr*(+p.act||1.375)+(+p.goal||0))/10)*10)}
+function macroT(){const t=target();const p=profOk()?Math.round(S.prof.wt*1.6):Math.round(t*.25/4);const f=Math.round(t*.28/9);return{p,f,c:Math.max(0,Math.round((t-p*4-f*9)/4))}}
+const weight=()=>+S.prof.wt||70;
+const dayLabel=k=>k===today?'آج':k===addDays(today,-1)?'کل':DAYS[parseKey(k).getDay()]+' '+parseKey(k).getDate()+' '+MONTHS[parseKey(k).getMonth()];
+
+/* محفوظ کرنا: پہلے اسی فون پر، پھر Claude اکاؤنٹ میں */
+const LS='kcal-v1';
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');S.prof=o.prof||{};S.days=o.days||{}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({prof:S.prof,days:S.days}))}catch(e){}}
+let db=null,col=null;const busy={},again={},lastW={};
+function st(ok,msg){const e=$('saveSt');if(!e)return;e.textContent=msg;e.style.color=ok?'var(--mut)':'var(--chili)'}
+async function put(id){lsSave();if(!db)return;if(busy[id]){again[id]=1;return}busy[id]=1;
+ try{do{again[id]=0;const v=id==='profile'?S.prof:S.days[id.slice(2)];await db.doc(col+'/'+id).set(JSON.parse(JSON.stringify(v||{})))}while(again[id]);lastW[id]=Date.now();st(1,'✓ آپ کے اکاؤنٹ میں محفوظ۔ کسی چیز پر ٹیپ کر کے مقدار بدلیں۔')}catch(e){console.warn('save',e);st(0,'اکاؤنٹ میں محفوظ نہیں ہو سکا، صرف اس فون پر محفوظ ہے: '+(e?.code||e?.message||''))}finally{busy[id]=0}}
+const saveDay=k=>put('d-'+k);
+async function connect(){
+ try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;db=d;col='data/users/'+id;
+  db.collection(col).onSnapshot(snap=>{const docs=snap.docs||[];if(snap.metadata?.fromCache&&!docs.length)return;
+   if(!docs.length&&!snap.metadata?.fromCache){if(Object.keys(S.prof).length)put('profile');Object.keys(S.days).forEach(saveDay);return}
+   docs.forEach(x=>{const id=x.id??x.ref?.id;if(!id||busy[id]||Date.now()-(lastW[id]||0)<4000)return;const v={...x.data()};if(id==='profile')S.prof=v;else if(id.startsWith('d-'))S.days[id.slice(2)]={food:v.food||[],ex:v.ex||[],water:v.water||0,weight:v.weight}});
+   lsSave();S.ghee=S.prof.ghee||S.ghee;render();fillProf()},e=>console.warn('db',e));
+ }catch(e){console.warn(e)}
+}
+
+/* اسکرینیں */
+const TABS=['today','add','report','me'];
+function go(t,push){if(!TABS.includes(t))t='today';S.tab=t;TABS.forEach(x=>$('v-'+x).hidden=x!==t);
+ $$('#nav [data-go]').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+ window.scrollTo(0,0);render();if(t==='add')setTimeout(()=>$('q').focus({preventScroll:true}),60)}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* دکھانا */
+function render(){
+ $$('.dLab').forEach(e=>e.textContent=dayLabel(S.view));
+ $$('.dNext').forEach(b=>{b.disabled=S.view>=today;b.style.opacity=S.view>=today?.35:1});
+ if(S.tab==='today')renderToday();
+ if(S.tab==='add')renderAdd();
+ if(S.tab==='report')renderReport();
+}
+function renderToday(){
+ const k=S.view,t=totals(k),T=target(),budget=T+t.burn,left=budget-t.kcal;
+ $('onb').hidden=!!profOk();
+ $('left').textContent=fmt(Math.abs(left));$('leftLab').textContent=left>=0?'کیلوری باقی':'کیلوری زیادہ ہو گئیں';
+ const fr=Math.min(1,t.kcal/Math.max(1,budget)),arc=$('arc');arc.setAttribute('stroke-dasharray',(fr*527.8).toFixed(1)+' 528');arc.setAttribute('stroke',left<0?'#b3261e':'#21170a');arc.style.opacity=t.kcal>0?1:0;
+ $('sEat').textContent=fmt(t.kcal);$('sBurn').textContent=fmt(t.burn);$('sTgt').textContent=fmt(T);
+ const M=macroT();
+ $('macros').innerHTML=[['پروٹین','p','#b3261e'],['کاربز','c','#21170a'],['چکنائی','f','#7a4b1f']].map(([n,x,c])=>`<div class="mrow"><span>${n}</span><div class="track"><i style="width:${Math.min(100,t[x]/Math.max(1,M[x])*100).toFixed(0)}%;background:${c}"></i></div><span class="n">${fmt(t[x])} / ${fmt(M[x])} g</span></div>`).join('');
+ const w=day(k).water||0;
+ $('water').innerHTML=Array.from({length:8},(_,i)=>`<button data-w="${i+1}" aria-label="${i+1} گلاس پانی" aria-pressed="${i<w}"><svg viewBox="0 0 30 40"><path d="M4 3h22l-3 34H7z" fill="${i<w?'#1f78d1':'rgba(255,255,255,.45)'}" stroke="#21170a" stroke-width="1.5" stroke-linejoin="round"/>${i<w?'<path d="M7 12h16" stroke="rgba(255,255,255,.6)" stroke-width="2"/>':''}</svg></button>`).join('')+`<span class="wt">پانی: <span class="n">${w}</span> گلاس${w>8?' (+'+(w-8)+')':''}</span>`+(w>=8?`<button data-w="${w+1}" aria-label="ایک اور گلاس" style="width:auto;padding:0 10px;background:rgba(0,0,0,.1)">+1</button>`:'');
+ $('hLog').textContent=S.view===today?'آج کا ریکارڈ':dayLabel(S.view)+' کا ریکارڈ';
+ renderLog();
+}
+const isFav=x=>(S.prof.fav||[]).some(f=>f.name===x.name);
+function renderLog(){
+ const d=day(S.view);let h='';
+ MEALS().forEach(([m,n])=>{const it=d.food.map((x,i)=>[x,i]).filter(([x])=>(x.meal||'s')===m);const sum=it.reduce((a,[x])=>a+x.kcal,0);
+  h+=`<div class="meal"><h3><span>${n}</span><span class="n">${fmt(sum)}</span></h3>`+(it.length?it.map(([x,i])=>item(x,'f',i)).join(''):`<div class="empty">ابھی کچھ نہیں لکھا</div>`)+'</div>'});
+ h+=`<div class="meal"><h3><span>ورزش</span><span class="n" style="color:var(--chili)">−${fmt(d.ex.reduce((a,x)=>a+x.kcal,0))}</span></h3>`+(d.ex.length?d.ex.map((x,i)=>item(x,'e',i)).join(''):`<div class="empty">کوئی ورزش نہیں لکھی</div>`)+'</div>';
+ $('log').innerHTML=h;
+}
+function item(x,t,i){
+ const sub=t==='f'?`${esc(x.qty)}${x.qty?' · ':''}پ ${num(x.p)} · ک ${num(x.c)} · چ ${num(x.f)} گرام`:`${num(x.min)} منٹ`;
+ const tag=t==='f'&&x.sure&&x.sure!=='h'?`<span class="tag" title="AI کو اس کی مقدار کا پورا یقین نہیں">اندازہ</span>`:'';
+ const star=t==='f'&&isFav(x)?'<span class="star" aria-label="پسندیدہ"> ★</span>':'';
+ const open=S.ed===t+i;
+ return `<div class="it${t==='e'?' ex':''}"><div><button class="nm" data-ed="${t}${i}" aria-expanded="${open}">${esc(x.name)}${star}${tag}</button><div class="sub">${sub}</div></div><span class="kc n">${t==='e'?'−':''}${fmt(x.kcal)}</span><button class="x" data-del="${t}${i}" aria-label="ہٹائیں">×</button>`+
+ (open?`<div class="ed">${t==='f'?`<button data-sc="${i}:0.5">آدھا</button><button data-sc="${i}:0.75">تھوڑا کم</button><button data-sc="${i}:1.25">تھوڑا زیادہ</button><button data-sc="${i}:1.5">ڈیڑھ گنا</button><button data-sc="${i}:2">دگنا</button><button data-fav="${i}">${isFav(x)?'★ پسندیدہ سے ہٹائیں':'☆ پسندیدہ بنائیں'}</button>`+MEALS().filter(([m])=>m!==(x.meal||'s')).map(([m,n])=>`<button data-mv="${i}:${m}">${n} میں لے جائیں</button>`).join(''):''}</div>`:'')+'</div>'}
+
+/* شامل کریں والی اسکرین */
+function segs(){
+ $('mealSeg').innerHTML=MEALS().map(([m,n])=>`<button data-meal="${m}" aria-pressed="${S.meal===m}">${n}</button>`).join('');
+ $('gheeSeg').innerHTML=GHEE.map(([g,n])=>`<button data-ghee="${g}" aria-pressed="${S.ghee===g}">${n}</button>`).join('');
+}
+function recentFoods(){const c={};for(let i=0;i<21;i++){const d=S.days[addDays(today,-i)];if(!d)continue;d.food.forEach(x=>{if(!c[x.name])c[x.name]={x,n:0};c[x.name].n++})}
+ return Object.values(c).filter(o=>!isFav(o.x)).sort((a,b)=>b.n-a.n).slice(0,8).map(o=>o.x)}
+function renderAdd(){
+ segs();
+ const fav=S.prof.fav||[];$('favBox').hidden=!fav.length;
+ $('favs').innerHTML=fav.map((x,i)=>`<button data-af="${i}">${esc(x.name)}<span class="n">${fmt(x.kcal)}</span></button>`).join('');
+ const rec=recentFoods();RECENT=rec;$('recBox').hidden=!rec.length;
+ $('recent').innerHTML=rec.map((x,i)=>`<button data-ar="${i}">${esc(x.name)}<span class="n">${fmt(x.kcal)}</span></button>`).join('');
+ const y=day(addDays(S.view,-1)).food.filter(x=>(x.meal||'s')===S.meal);
+ $('rep1').innerHTML=y.length?`<button class="dash" id="repY">کل کا ${mealName(S.meal)} دوبارہ ڈالیں<span class="n">${fmt(y.reduce((a,x)=>a+x.kcal,0))}</span></button>`:'';
+ hits();
+}
+let RECENT=[];
+
+/* مقامی فہرست میں تلاش */
+const WORDNUM={'آدھا':.5,'آدھی':.5,'ادھا':.5,'ڈیڑھ':1.5,'ڈھائی':2.5,'ایک':1,'دو':2,'تین':3,'چار':4,'پانچ':5,'چھ':6,'half':.5,'one':1,'two':2,'three':3};
+const UNITW=/^(پلیٹ|پلیٹیں|پیالی|پیالیاں|کٹوری|کپ|گلاس|عدد|پیس|سلائس|ٹکڑا|ٹکڑے|چمچ|بوٹی|بوٹیاں|plate|plates|cups?|glass(es)?|pcs?|pieces?|slices?)\s+/i;
+function splitQty(s){s=String(s).trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));let q=1;
+ const m=s.match(/^(\d+(?:[.,]\d+)?|½)\s*/);if(m){q=m[1]==='½'?.5:+m[1].replace(',','.');s=s.slice(m[0].length)}else{const w=s.split(/\s+/)[0];if(WORDNUM[w.toLowerCase()]!=null){q=WORDNUM[w.toLowerCase()];s=s.slice(w.length).trim()}}
+ s=s.replace(UNITW,'');return{q:q||1,s:s.trim()}}
+function exact(part){const{q,s}=splitQty(part),n=norm(s);if(!n)return null;const it=FOOD.find(x=>x.keys.includes(n));return it?{it,q}:null}
+function search(text){const last=String(text).split(/[،,؛;\n+]|\sاور\s|\sand\s/).pop();const{q,s}=splitQty(last),n=norm(s);if(n.length<2)return{q,list:[]};
+ const sc=FOOD.map(x=>{let b=9;x.keys.forEach(k=>{if(k===n)b=Math.min(b,0);else if(k.startsWith(n))b=Math.min(b,1);else if(k.includes(n))b=Math.min(b,2)});return[b,x]}).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,6).map(a=>a[1]);
+ return{q,list:sc}}
+function food(it,q,g){const fac=it.g?GF[g||'n']:1,f=it.f*fac,k=it.k+(f-it.f)*9;
+ return{name:it.n,qty:(q===1?'':q+' × ')+it.u+(it.g&&g&&g!=='n'?(g==='l'?' · کم گھی':' · زیادہ گھی'):''),kcal:num(k*q),p:num(it.p*q),c:num(it.c*q),f:num(f*q),src:'db',sure:'h'}}
+function hits(){const v=$('q').value;const{q,list}=search(v);
+ if(!list.length){$('hits').hidden=true;return}
+ $('hits').hidden=false;$('hits').innerHTML=list.map((x,i)=>{const f=food(x,q,S.ghee);return `<div class="hit"><div><div class="nm">${esc(x.n)}</div><div class="sub">${esc(f.qty)}</div></div><span class="n">${fmt(f.kcal)}</span><button data-hit="${FOOD.indexOf(x)}" aria-label="${esc(x.n)} شامل کریں">+</button></div>`}).join('');
+}
+
+/* رپورٹ */
+function renderReport(){
+ const T=target(),ks=Array.from({length:7},(_,i)=>addDays(S.view,i-6)),ts=ks.map(totals);
+ const mx=Math.max(T*1.25,...ts.map(t=>Math.max(t.kcal,t.burn)));
+ $('wk').innerHTML=ks.map((k,i)=>{const t=ts[i];return `<div class="wd${k===S.view?' on':''}"><span>${DAYS[parseKey(k).getDay()]}</span><div class="wb"><i class="e" style="width:${(t.kcal/mx*100).toFixed(1)}%"></i><i class="b" style="width:${(t.burn/mx*100).toFixed(1)}%"></i><span class="t" style="inset-inline-start:${(T/mx*100).toFixed(1)}%"></span></div><span class="n">${fmt(t.kcal-t.burn)}</span></div>`}).join('');
+ const logged=ts.filter(t=>t.kcal>0);
+ let streak=0;for(let k=today;day(k).food.length;k=addDays(k,-1))streak++;
+ if(!logged.length){$('sum').innerHTML='<p>جب آپ کھانا لکھنا شروع کریں گے تو یہاں ہفتے کا خلاصہ آئے گا: اوسط کیلوری اور ہدف سے کتنا کم یا زیادہ۔</p>'}
+ else{const avg=logged.reduce((a,t)=>a+t.kcal-t.burn,0)/logged.length,diff=logged.reduce((a,t)=>a+(T-(t.kcal-t.burn)),0),burn=ts.reduce((a,t)=>a+t.burn,0);
+  $('sum').innerHTML=`<b class="n">${fmt(avg)}</b><p>اوسط خالص کیلوری روزانہ (کھایا منفی جلایا)، ${logged.length} دن کا ریکارڈ</p><b class="n" style="color:${diff>=0?'var(--sun)':'var(--chili)'}">${diff>=0?'':'+'}${fmt(Math.abs(diff))}</b><p>${diff>=0?'کیلوری ہدف سے کم کھائیں اس ہفتے، تقریباً '+(diff/7700).toFixed(2)+' کلو چربی کے برابر':'کیلوری ہدف سے زیادہ اس ہفتے'}</p><b class="n" style="color:var(--chili)">${fmt(burn)}</b><p>کیلوری ورزش سے جلائیں</p>`+(streak>1?`<b class="n">${streak}</b><p>دن لگاتار ریکارڈ لکھا، شاباش</p>`:'')}
+ // 30 دن
+ const mk=Array.from({length:30},(_,i)=>addDays(S.view,i-29)),mt=mk.map(k=>{const t=totals(k);return t.kcal?t.kcal-t.burn:null});
+ const mm=Math.max(T*1.3,...mt.map(v=>v||0));const lg=mt.filter(v=>v!=null);
+ $('mon').innerHTML=mk.map((k,i)=>{const v=mt[i];return `<i class="${v==null?'none':v>T*1.05?'over':''}" style="height:${v==null?1:Math.max(1,v/mm*100).toFixed(1)}%" title="${dayLabel(k)}: ${v==null?'ریکارڈ نہیں':fmt(v)}"></i>`}).join('')+`<span class="tl" style="bottom:${(T/mm*100).toFixed(1)}%"></span>`;
+ $('monx').innerHTML=[mk[0],mk[10],mk[20],mk[29]].map(k=>`<span>${parseKey(k).getDate()} ${MONTHS[parseKey(k).getMonth()]}</span>`).join('');
+ $('monNote').textContent=lg.length?`${lg.length} دن کا ریکارڈ، اوسط ${fmt(lg.reduce((a,b)=>a+b,0)/lg.length)} کیلوری روزانہ۔ ${lg.filter(v=>v<=T*1.05).length} دن ہدف کے اندر رہے۔`:'ابھی 30 دن کا کوئی ریکارڈ نہیں۔';
+ drawWeight();
+}
+function drawWeight(){
+ const svg=$('wsvg'),W=svg.clientWidth||600,H=200;
+ const pts=Object.keys(S.days).filter(k=>S.days[k].weight&&k>addDays(today,-90)).sort().map(k=>[parseKey(k).getTime(),+S.days[k].weight,k]);
+ if(pts.length<2){svg.innerHTML='';svg.style.height='0';$('wtNote').textContent=pts.length?`آخری وزن ${pts[0][1]} کلو۔ دو یا زیادہ دن کا وزن ہو تو یہاں گراف بنے گا۔`:'ہفتے میں ایک بار وزن لکھیں، یہاں 90 دن کا گراف بنے گا۔';return}
+ svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const x0=pts[0][0],x1=pts.at(-1)[0],ys=pts.map(p=>p[1]),lo=Math.min(...ys)-1,hi=Math.max(...ys)+1,P=36;
+ const X=t=>P+(x1===x0?0:(t-x0)/(x1-x0))*(W-2*P),Y=v=>16+(hi-v)/(hi-lo)*(H-48);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+ const f=pts[0],l=pts.at(-1),dd=(l[1]-f[1]);
+ svg.innerHTML=`<path d="${line}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="var(--water)"/>`).join('')+
+  `<text x="${X(f[0])}" y="${H-8}" font-size="13" fill="var(--mut)" text-anchor="start">${parseKey(f[2]).getDate()} ${MONTHS[parseKey(f[2]).getMonth()]} · ${f[1]}</text><text x="${X(l[0])}" y="${H-8}" font-size="13" fill="var(--ink)" text-anchor="end" font-weight="700">${l[1]} کلو</text>`;
+ $('wtNote').textContent=`${pts.length} بار وزن لکھا۔ ${Math.abs(dd)<.05?'وزن برابر ہے':dd<0?'وزن '+Math.abs(dd).toFixed(1)+' کلو کم ہوا':'وزن '+dd.toFixed(1)+' کلو بڑھا'}۔`;
+}
+const wro=new ResizeObserver(()=>{if(S.tab==='report')drawWeight()});wro.observe($('wsvg'));
+
+function fillProf(){const p=S.prof;const ae=document.activeElement;
+ if(!(ae&&/^(INPUT|SELECT)$/.test(ae.tagName)&&/^p[A-Z]/.test(ae.id))){
+ [['pAge','age'],['pWt','wt']].forEach(([i,k])=>{if(p[k])$(i).value=p[k]});if(p.ht>=100){const ti=Math.round(p.ht/2.54*2)/2;$('pFt').value=Math.floor(ti/12);$('pIn').value=ti%12}if(p.sex)$('pSex').value=p.sex;if(p.act)$('pAct').value=p.act;if(p.goal!=null)$('pGoal').value=p.goal}
+ $('sRam').checked=!!p.ramzan;$('sGhee').value=p.ghee||'n';
+ $('profNote').textContent=profOk()?`آپ کا روزانہ ہدف ${fmt(target())} کیلوری ہے۔ وزن بدلے تو نیا وزن ڈال کر محفوظ کریں، وہ رپورٹ کے گراف میں بھی جائے گا۔`:'عمر، وزن اور قد ڈالیں تو آپ کا روزانہ ہدف آپ کے جسم کے حساب سے بنے گا۔ ابھی 2000 کیلوری فرض کی گئی ہے۔'}
+
+/* تبدیلیاں */
+function ensure(k){if(!S.days[k])S.days[k]={food:[],ex:[],water:0};return S.days[k]}
+let undo=null,tt;
+function toast(msg,u){undo=u;$('tMsg').textContent=msg;$('tUndo').hidden=!u;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',5000)}
+$('tUndo').onclick=()=>{if(undo){undo();undo=null}$('toast').style.display='none'};
+function addItems(foods,ex,water,msg){const k=S.view,d=ensure(k),at=Date.now();foods=foods.map(x=>({...x,meal:x.meal||S.meal,at}));
+ d.food.push(...foods);d.ex.push(...ex.map(x=>({...x,at})));d.water=(d.water||0)+(water||0);saveDay(k);render();
+ const tk=foods.reduce((a,x)=>a+x.kcal,0),nf=foods.length,ne=ex.length;
+ toast(msg||`${fmt(tk)} کیلوری ${mealName(S.meal)} میں شامل`,()=>{const d=ensure(k);d.food.splice(d.food.length-nf,nf);d.ex.splice(d.ex.length-ne,ne);d.water=Math.max(0,(d.water||0)-(water||0));saveDay(k);render();$('aiMsg').textContent='واپس لے لیا'})}
+const strip=x=>({name:x.name,qty:x.qty||'',kcal:x.kcal,p:x.p,c:x.c,f:x.f,src:x.src||'',sure:x.sure||'h'});
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go,1);return}
+ const w=e.target.closest('[data-w]');if(w){const d=ensure(S.view),n=+w.dataset.w;d.water=d.water===n?n-1:n;saveDay(S.view);render();return}
+ const del=e.target.closest('[data-del]');if(del){const k=S.view,d=ensure(k),t=del.dataset.del[0],i=+del.dataset.del.slice(1),arr=t==='f'?d.food:d.ex,[x]=arr.splice(i,1);S.ed=null;saveDay(k);render();toast(`"${x.name}" ہٹا دیا`,()=>{arr.splice(i,0,x);saveDay(k);render()});return}
+ const ed=e.target.closest('[data-ed]');if(ed){S.ed=S.ed===ed.dataset.ed?null:ed.dataset.ed;renderLog();return}
+ const sc=e.target.closest('[data-sc]');if(sc){const[i,m]=sc.dataset.sc.split(':').map(Number),k=S.view,x=ensure(k).food[i],old={...x};['kcal','p','c','f'].forEach(f=>x[f]=num(x[f]*m));x.mult=+((x.mult||1)*m).toFixed(2);x.qty=String(old.qty||'').replace(/^×[\d.]+ · /,'');x.qty=(x.mult!==1?'×'+x.mult+' · ':'')+x.qty;saveDay(k);render();toast(`${x.name}: ${fmt(x.kcal)} کیلوری`,()=>{ensure(k).food[i]=old;saveDay(k);render()});return}
+ const fv=e.target.closest('[data-fav]');if(fv){const x=day(S.view).food[+fv.dataset.fav],fav=S.prof.fav=S.prof.fav||[];const j=fav.findIndex(f=>f.name===x.name);if(j>=0){fav.splice(j,1);toast(`"${x.name}" پسندیدہ سے ہٹا`)}else{fav.unshift(strip(x));fav.splice(20);toast(`"${x.name}" پسندیدہ میں، اب ایک ٹیپ میں ڈل جائے گا`)}put('profile');renderLog();return}
+ const mv=e.target.closest('[data-mv]');if(mv){const[i,m]=mv.dataset.mv.split(':'),x=ensure(S.view).food[+i];x.meal=m;S.ed=null;saveDay(S.view);render();toast(`${mealName(m)} میں لے گئے`);return}
+ const m=e.target.closest('[data-meal]');if(m){S.meal=m.dataset.meal;renderAdd();return}
+ const gh=e.target.closest('[data-ghee]');if(gh){S.ghee=gh.dataset.ghee;segs();hits();return}
+ const h=e.target.closest('[data-hit]');if(h){const it=FOOD[+h.dataset.hit],v=$('q').value,{q}=search(v);addItems([food(it,q,S.ghee)],[],0);
+  const parts=v.split(/([،,؛;\n+]|\sاور\s|\sand\s)/);parts.pop();$('q').value=parts.join('').replace(/[\s،,؛;+]+$/,'')+(parts.length?'، ':'');hits();$('q').focus({preventScroll:true});return}
+ const af=e.target.closest('[data-af]');if(af){addItems([strip(S.prof.fav[+af.dataset.af])],[],0);return}
+ const ar=e.target.closest('[data-ar]');if(ar){addItems([strip(RECENT[+ar.dataset.ar])],[],0);return}
+ if(e.target.closest('#repY')){const y=day(addDays(S.view,-1)).food.filter(x=>(x.meal||'s')===S.meal).map(strip);addItems(y,[],0,`کل کا ${mealName(S.meal)} دوبارہ ڈال دیا`);return}
+});
+$$('.dPrev').forEach(b=>b.onclick=()=>{S.view=addDays(S.view,-1);S.ed=null;render()});
+$$('.dNext').forEach(b=>b.onclick=()=>{if(S.view<today){S.view=addDays(S.view,1);S.ed=null;render()}});
+$('q').addEventListener('input',hits);
+$('eAct').innerHTML=ACTS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('');
+$('mAdd').onclick=()=>{const n=$('mName').value.trim(),k=num($('mKcal').value);if(!n||!k){$('mName').focus();return}
+ addItems([{name:n,qty:'',kcal:k,p:num($('mP').value),c:num($('mC').value),f:num($('mF').value),src:'manual',sure:'h'}],[],0,`"${n}" شامل ہو گیا`);['mName','mKcal','mP','mC','mF'].forEach(i=>$(i).value='')};
+$('eAdd').onclick=()=>{const a=ACTS[+$('eAct').value],mn=num($('eMin').value);if(!mn)return;addItems([],[{name:a[0],min:mn,kcal:Math.round(a[1]*weight()*mn/60)}],0,`${a[0]} شامل ہو گئی`)};
+$('pSave').onclick=()=>{const p={...S.prof,age:num($('pAge').value),sex:$('pSex').value,wt:+(+$('pWt').value).toFixed(1)||0,ht:Math.round(((+$('pFt').value||0)*12+(+$('pIn').value||0))*2.54),act:$('pAct').value,goal:$('pGoal').value};
+ if(!p.age||!p.wt||p.ht<100){$('pMsg').textContent='عمر، وزن اور قد (فٹ اور انچ) لکھیں';return}
+ const wtChanged=p.wt!==S.prof.wt;S.prof=p;put('profile');if(wtChanged){ensure(today).weight=p.wt;saveDay(today)}
+ $('pMsg').textContent='محفوظ ہو گیا';fillProf();render()};
+$('wSave').onclick=()=>{const v=+(+$('wIn').value).toFixed(1);if(!(v>=25&&v<=300)){$('wIn').focus();return}ensure(today).weight=v;saveDay(today);S.prof.wt=v;put('profile');$('wIn').value='';fillProf();render();toast(`آج کا وزن ${v} کلو محفوظ`)};
+$('sRam').onchange=()=>{S.prof.ramzan=$('sRam').checked;put('profile');S.meal=guessMeal();toast(S.prof.ramzan?'رمضان موڈ آن: سحری اور افطار':'رمضان موڈ بند');render()};
+$('sGhee').onchange=()=>{S.prof.ghee=S.ghee=$('sGhee').value;put('profile')};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({app:'kcal',v:2,prof:S.prof,days:S.days}));$('bMsg').textContent='کاپی ہو گیا۔ اسے WhatsApp پر خود کو بھیج دیں یا نوٹس میں رکھ لیں۔'}catch(e){$('bMsg').textContent='کاپی نہیں ہو سکا، دوبارہ دبائیں۔'}};
+let sure=0;$('bLoad').onclick=()=>{let o;try{o=JSON.parse($('bIn').value)}catch(e){$('bMsg').textContent='یہ ڈیٹا صحیح نہیں لگ رہا۔';return}
+ if(!o||typeof o.days!=='object'){$('bMsg').textContent='یہ ڈیٹا صحیح نہیں لگ رہا۔';return}
+ const n=Object.keys(o.days).length;if(!sure){sure=1;$('bLoad').textContent=`${n} دن کا ریکارڈ ملا۔ یقین ہے؟ دوبارہ دبائیں`;return}
+ sure=0;$('bLoad').textContent='واپس لائیں';Object.entries(o.days).forEach(([k,v])=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&v){S.days[k]={food:Array.isArray(v.food)?v.food:[],ex:Array.isArray(v.ex)?v.ex:[],water:+v.water||0,weight:v.weight};saveDay(k)}});
+ if(o.prof&&typeof o.prof==='object'){S.prof={...o.prof};put('profile')}$('bIn').value='';$('bMsg').textContent=`${n} دن واپس آ گئے`;fillProf();render()};
+
+/* Claude: لکھی ہوئی بات یا تصویر سے حساب */
+let sample=null,ctl=null;
+const GHEE_EN={l:'less ghee/oil than usual',n:'a normal amount of ghee/oil',h:'more ghee/oil than usual'};
+function refs(text){const n=norm(text);return FOOD.filter(x=>x.keys.some(k=>k.length>2&&n.includes(k))).slice(0,15).map(x=>`${x.n} (${x.u}) = ${x.k} kcal, P${x.p} C${x.c} F${x.f}`).join('\n')}
+function prompt(text,web,photo){const r=refs(text);return `You turn a food, drink and exercise diary into numbers for a calorie tracker used in Pakistan.
+${photo?'A photo of a meal is attached. Identify each visible food and estimate its portion. Desi curries hide ghee and oil; do not underestimate fat.':''}
+Entry (may be Urdu, Roman Urdu, Hindi or English): """${text||'(see photo)'}"""
+Body weight: ${weight()} kg. The user says home curries are cooked with ${GHEE_EN[S.ghee]||GHEE_EN.n}.
+${r?'Reference values from this app for one portion (use them when the item matches, scaled to the amount):\n'+r:''}
+Rules:
+- Split into foods/drinks and exercise. Plain water goes to water_glasses (250 ml a glass), not food. Tea with milk and sugar, lassi, juices and soft drinks are food.
+- When no amount is given, assume one typical home portion in Pakistan (one chapati about 40 g flour, one plate of daal or salan about 1 cup, one cup of doodh patti chai with 1 tsp sugar).
+- Use standard nutrition data (USDA FoodData Central, Pakistani food composition tables)${web?'; check the web for branded or restaurant items':''}.
+- Exercise kcal = MET x weight x hours, using the Compendium of Physical Activities.
+- "sure" per food: "h" when the item and amount are clear, "m" when you assumed the portion, "l" when the dish itself is a guess.
+- Names and portions in Urdu script, short. Numbers are whole numbers.
+Return ONLY JSON, no prose:
+{"food":[{"name":"","qty":"","kcal":0,"p":0,"c":0,"f":0,"sure":"h"}],"exercise":[{"name":"","min":0,"kcal":0}],"water_glasses":0,"note":"one short Urdu sentence about the assumptions you made, or empty"${web?',"sources":[{"title":"","url":"https://"}]':''}}`}
+function tryLocal(text){const parts=text.split(/[،,؛;\n+]|\sاور\s|\sand\s/).map(s=>s.trim()).filter(Boolean);if(!parts.length)return false;
+ const water=[],got=[];for(const p of parts){const wm=p.match(/^(\d+|ایک|دو|تین|چار|پانچ)?\s*گلاس\s+پانی$|^پانی\s*(\d+)?\s*گلاس$/);if(wm){water.push(+(wm[1]||wm[2])||WORDNUM[wm[1]]||1);continue}const m=exact(p);if(!m)return false;got.push(food(m.it,m.q,S.ghee))}
+ const w=water.reduce((a,b)=>a+b,0);addItems(got,[],w);
+ $('aiMsg').innerHTML=`<div class="ok"><b>شامل ہو گیا:</b> ${got.map(x=>esc(x.name)+' <span class="n">'+fmt(x.kcal)+'</span>').join('، ')}${w?(got.length?'، ':'')+'پانی '+w+' گلاس':''}</div>`;
+ $('q').value='';hits();return true}
+async function ask(text,img){
+ const web=!img&&$('web').checked&&!$('webWrap').hidden;
+ ctl?.abort();const my=ctl=new AbortController();$('go').disabled=true;$('stop').hidden=false;
+ const t0=Date.now();let got=false;const tick=()=>{const sec=Math.round((Date.now()-t0)/1000);$('go').textContent=got?'لکھ رہا ہے…':'حساب لگ رہا ہے… '+sec};tick();const iv=setInterval(tick,1000);
+ $('aiMsg').textContent=web?'انٹرنیٹ پر دیکھ رہا ہوں، اس میں ایک دو منٹ لگ سکتے ہیں۔':'پہلی بار Claude اجازت مانگے گا، "Allow" دبا دیں۔';
+ try{const o={signal:my.signal,modelTier:img?'default':'quick',onText:()=>{got=true}};if(web){o.webSearch=true;o.modelTier='default'}if(img)o.images=[img];
+  let r;try{r=await sample(prompt(text,web,!!img),o)}catch(e1){if(e1?.code)throw e1;console.warn('ai first try',e1);
+   if(web)$('aiMsg').textContent='انٹرنیٹ والا طریقہ نہیں چلا، بغیر انٹرنیٹ کے حساب لگا رہا ہوں…';
+   const o2={signal:my.signal,modelTier:img?'default':'quick'};if(img)o2.images=[img];r=await sample(prompt(text,false,!!img),o2)}const m=String(r?.text||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'invalid_json'};const v=JSON.parse(m[0]);
+  if(Array.isArray(r?.sources)&&r.sources.length&&!Array.isArray(v.sources))v.sources=r.sources;show(v)}
+ catch(e){console.warn('ai',e);const c=e?.code||e?.name||'error';if(c==='cancelled'||c==='AbortError'){$('aiMsg').textContent='روک دیا';return}
+  if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c)){aiOff('AI استعمال کی اجازت نہیں ملی ('+c+')۔ صفحہ دوبارہ کھول کر "Allow" دبائیں۔ تب تک فہرست سے تلاش کر کے یا "خود نمبر لکھیں" سے ڈالیں۔');return}
+  const msg={rate_limited:'ابھی بہت زیادہ درخواستیں ہو گئیں یا آپ کی Claude حد پوری ہو گئی، تھوڑی دیر بعد کوشش کریں۔',session_expired:'Claude میں دوبارہ سائن ان کریں۔',image_rejected:'یہ تصویر نہیں چلی، دوسری تصویر آزمائیں۔',images_unavailable:'یہاں تصویر نہیں بھیجی جا سکتی، لکھ کر بتائیں۔',invalid_json:'جواب سمجھ نہیں آیا، ذرا مختلف الفاظ میں دوبارہ لکھیں۔'}[c]||'حساب نہیں لگ سکا، دوبارہ دبائیں۔';
+  $('aiMsg').innerHTML=`<span class="err">${msg} <small>(${esc(c)}${e?.message?': '+esc(String(e.message).slice(0,120)):''})</small></span>`}
+ finally{clearInterval(iv);if(ctl===my){$('go').disabled=false;$('go').textContent='حساب لگائیں اور شامل کریں';$('stop').hidden=true}}}
+function show(v){
+ const food=(Array.isArray(v?.food)?v.food:[]).map(x=>({name:String(x.name||'کھانا'),qty:String(x.qty||''),kcal:num(x.kcal),p:num(x.p),c:num(x.c),f:num(x.f),src:'ai',sure:['h','m','l'].includes(x.sure)?x.sure:'m'})).filter(x=>x.kcal>0||x.name);
+ const ex=(Array.isArray(v?.exercise)?v.exercise:[]).map(x=>({name:String(x.name||'ورزش'),min:num(x.min),kcal:num(x.kcal)}));
+ const water=num(v?.water_glasses);
+ if(!food.length&&!ex.length&&!water){$('aiMsg').innerHTML='<span class="err">اس میں کوئی کھانا یا ورزش نہیں ملی۔ ذرا تفصیل سے لکھیں۔</span>';return}
+ addItems(food,ex,water);$('q').value='';hits();
+ const src=(Array.isArray(v?.sources)?v.sources:[]).filter(s=>/^https:\/\//.test(s?.url||'')).slice(0,4),unsure=food.filter(x=>x.sure!=='h').length;
+ $('aiMsg').innerHTML=`<div class="ok"><b>شامل ہو گیا:</b> ${food.map(x=>esc(x.name)+' <span class="n">'+fmt(x.kcal)+'</span>').join('، ')}${ex.length?'، '+ex.map(x=>esc(x.name)+' <span class="n" style="color:var(--chili)">−'+fmt(x.kcal)+'</span>').join('، '):''}${water?'، پانی '+water+' گلاس':''}`+(v?.note?`<br>${esc(v.note)}`:'')+(unsure?`<br>${unsure} چیزوں کی مقدار اندازے سے لگی ہے۔ "آج" میں ان پر ٹیپ کر کے کم یا زیادہ کر سکتے ہیں۔`:'')+(src.length?`<div class="src">${src.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join('')}</div>`:'')+'</div>'}
+function aiOff(msg){$('photoBtn').hidden=true;$('webWrap').hidden=true;$('aiMsg').textContent=msg;sample=null}
+$('go').onclick=()=>{const t=$('q').value.trim();if(!t){$('q').focus();return}if(tryLocal(t))return;
+ if(!sample){$('aiMsg').innerHTML='<span class="err">یہ پوری بات فہرست میں نہیں ملی اور AI ابھی دستیاب نہیں۔ اوپر کی تجاویز میں سے + دبائیں، یا "خود نمبر لکھیں" کھولیں۔</span>';$('manual').open=true;return}ask(t)};
+$('stop').onclick=()=>ctl?.abort();
+$('photoBtn').onclick=()=>$('photo').click();
+$('photo').onchange=()=>{const f=$('photo').files[0];$('photo').value='';if(f&&sample)ask($('q').value.trim(),f)};
+async function initAI(){try{sample=await claude.use('sample')}catch(e){}
+ if(!sample){aiOff('AI ابھی دستیاب نہیں۔ فہرست سے تلاش کر کے + دبائیں، یا "خود نمبر لکھیں" استعمال کریں۔');return}
+ try{const l=await sample.limits?.();if(l?.images)$('photoBtn').hidden=false;if(l?.webSearch)$('webWrap').hidden=false}catch(e){}}
+
+lsLoad();S.ghee=S.prof.ghee||'n';S.meal=guessMeal();fillProf();go(location.hash.slice(1)||'today');
+if(window.claude?.use){connect();initAI()}else aiOff('');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
