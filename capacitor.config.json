@@ -1,0 +1,6 @@
+{
+  "appId": "pk.calorie.hisab",
+  "appName": "کیلوری حساب",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f4b324" }
+}

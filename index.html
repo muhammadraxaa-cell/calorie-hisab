@@ -77,6 +77,9 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .hit:last-child{border-bottom:0}
 .hit .nm{font-weight:600}
 .hit .sub{font-size:13px;color:var(--mut)}
+.mic{background:var(--water);color:#fff}
+.steps{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.steps button{background:rgba(0,0,0,.1);color:#21170a;min-height:40px}
 .hit button{background:var(--leaf);color:#fff;min-width:56px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .it:last-child{border-bottom:0}
@@ -165,6 +168,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     </div>
     <div class="macros" id="macros"></div>
     <div class="water" id="water"></div>
+    <div class="steps" id="steps" hidden></div>
     <div class="quick"><button class="pri" data-go="add">+ کھانا یا ورزش ڈالیں</button></div>
    </div>
   </div>
@@ -188,6 +192,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
   <label for="q">کھانا تلاش کریں، یا جیسے بولتے ہیں ویسے پوری بات لکھیں</label>
   <textarea id="q" rows="2" placeholder="2 روٹی، چکن سالن، 1 کپ چائے، 2 گلاس پانی، 30 منٹ واک"></textarea>
   <div class="note" style="margin-top:2px">بولنا آسان ہو تو کی بورڈ کا مائیک دبا کر بولیں۔</div>
+  <div class="row" id="micRow" hidden><button class="mic" id="mic">بول کر لکھیں (اردو)</button><span class="note" id="micMsg" style="margin:0"></span></div>
   <div class="hits" id="hits" hidden></div>
   <div class="row">
    <button class="pri big-btn" id="go">حساب لگائیں اور شامل کریں</button>
@@ -687,7 +692,8 @@ const MEALS=()=>ram()?[['b','سحری'],['l','دوپہر'],['s','افطار'],['
 const mealName=m=>MEALS().find(x=>x[0]===m)[1];
 function guessMeal(){const h=new Date().getHours();if(ram())return h<6?'b':h>=17&&h<20?'s':h>=20||h<1?'d':'l';return h<11?'b':h<16?'l':h<19?'s':'d'}
 const day=k=>S.days[k]||{food:[],ex:[],water:0};
-const totals=k=>{const d=day(k);const t={kcal:0,p:0,c:0,f:0,burn:0};d.food.forEach(x=>{t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});d.ex.forEach(x=>t.burn+=x.kcal);return t};
+const totals=k=>{const d=day(k);const t={kcal:0,p:0,c:0,f:0,burn:0};d.food.forEach(x=>{t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});d.ex.forEach(x=>t.burn+=x.kcal);t.burn+=stepK(d);return t};
+const stepK=d=>S.prof.steps&&d.steps?Math.round(d.steps*0.04*weight()/70):0;
 const profOk=()=>{const p=S.prof;return p.age&&p.wt&&p.ht>=100};
 function target(){const p=S.prof;if(!profOk())return 2000;const bmr=10*p.wt+6.25*p.ht-5*p.age+(p.sex==='f'?-161:5);return Math.max(1200,Math.round((bmr*(+p.act||1.375)+(+p.goal||0))/10)*10)}
 function macroT(){const t=target();const p=profOk()?Math.round(S.prof.wt*1.6):Math.round(t*.25/4);const f=Math.round(t*.28/9);return{p,f,c:Math.max(0,Math.round((t-p*4-f*9)/4))}}
@@ -739,14 +745,14 @@ function renderToday(){
  const w=day(k).water||0;
  $('water').innerHTML=Array.from({length:8},(_,i)=>`<button data-w="${i+1}" aria-label="${i+1} گلاس پانی" aria-pressed="${i<w}"><svg viewBox="0 0 30 40"><path d="M4 3h22l-3 34H7z" fill="${i<w?'#1f78d1':'rgba(255,255,255,.45)'}" stroke="#21170a" stroke-width="1.5" stroke-linejoin="round"/>${i<w?'<path d="M7 12h16" stroke="rgba(255,255,255,.6)" stroke-width="2"/>':''}</svg></button>`).join('')+`<span class="wt">پانی: <span class="n">${w}</span> گلاس${w>8?' (+'+(w-8)+')':''}</span>`+(w>=8?`<button data-w="${w+1}" aria-label="ایک اور گلاس" style="width:auto;padding:0 10px;background:rgba(0,0,0,.1)">+1</button>`:'');
  $('hLog').textContent=S.view===today?'آج کا ریکارڈ':dayLabel(S.view)+' کا ریکارڈ';
- renderLog();
+ renderSteps();renderLog();
 }
 const isFav=x=>(S.prof.fav||[]).some(f=>f.name===x.name);
 function renderLog(){
  const d=day(S.view);let h='';
  MEALS().forEach(([m,n])=>{const it=d.food.map((x,i)=>[x,i]).filter(([x])=>(x.meal||'s')===m);const sum=it.reduce((a,[x])=>a+x.kcal,0);
   h+=`<div class="meal"><h3><span>${n}</span><span class="n">${fmt(sum)}</span></h3>`+(it.length?it.map(([x,i])=>item(x,'f',i)).join(''):`<div class="empty">ابھی کچھ نہیں لکھا</div>`)+'</div>'});
- h+=`<div class="meal"><h3><span>ورزش</span><span class="n" style="color:var(--chili)">−${fmt(d.ex.reduce((a,x)=>a+x.kcal,0))}</span></h3>`+(d.ex.length?d.ex.map((x,i)=>item(x,'e',i)).join(''):`<div class="empty">کوئی ورزش نہیں لکھی</div>`)+'</div>';
+ const sk=stepK(d);h+=`<div class="meal"><h3><span>ورزش</span><span class="n" style="color:var(--chili)">−${fmt(d.ex.reduce((a,x)=>a+x.kcal,0)+sk)}</span></h3>`+(sk?`<div class="it ex"><div><div class="nm">قدم (فون سے)</div><div class="sub"><span class="n">${fmt(d.steps)}</span> قدم</div></div><span class="kc n">−${fmt(sk)}</span><span></span></div>`:'')+(d.ex.length||sk?d.ex.map((x,i)=>item(x,'e',i)).join(''):`<div class="empty">کوئی ورزش نہیں لکھی</div>`)+'</div>';
  $('log').innerHTML=h;
 }
 function item(x,t,i){
@@ -935,9 +941,31 @@ async function initAI(){try{sample=await claude.use('sample')}catch(e){}
  if(!sample){aiOff('AI ابھی دستیاب نہیں۔ فہرست سے تلاش کر کے + دبائیں، یا "خود نمبر لکھیں" استعمال کریں۔');return}
  try{const l=await sample.limits?.();if(l?.images)$('photoBtn').hidden=false;if(l?.webSearch)$('webWrap').hidden=false}catch(e){}}
 
+/* اینڈرائڈ ایپ: مائیک اور فون کے قدم */
+const CAP=window.Capacitor,NATIVE=!!CAP?.isNativePlatform?.();
+const SR=NATIVE?CAP.registerPlugin('SpeechRecognition'):null,HL=NATIVE?CAP.registerPlugin('Health'):null;
+if(NATIVE){$('micRow').hidden=false}
+$('mic').onclick=async()=>{try{const a=await SR.available();if(!a?.available){$('micMsg').textContent='اس فون میں بول کر لکھنے کی سہولت نہیں ملی۔';return}
+ const pm=await SR.requestPermissions();if(pm?.speechRecognition&&pm.speechRecognition!=='granted'){$('micMsg').textContent='مائیک کی اجازت نہیں ملی۔';return}
+ $('micMsg').textContent='بولیں…';const r=await SR.start({language:'ur-PK',maxResults:1,prompt:'کیا کھایا؟ بولیں',partialResults:false,popup:true});
+ const t=(r?.matches||[])[0]||'';$('micMsg').textContent='';if(t){const q=$('q');q.value=(q.value.trim()?q.value.trim()+'، ':'')+t;hits()}}
+ catch(e){console.warn('mic',e);$('micMsg').textContent='سنائی نہیں دیا، دوبارہ دبائیں۔'}};
+let stepBusy={};
+async function fetchSteps(k){if(!HL||!S.prof.steps||stepBusy[k])return;stepBusy[k]=1;
+ try{const s=parseKey(k),e=parseKey(addDays(k,1));const r=await HL.queryAggregated({dataType:'steps',startDate:s.toISOString(),endDate:e.toISOString(),bucket:'day',aggregation:'sum'});
+  const n=Math.round((r?.samples||[]).reduce((a,x)=>a+(+x.value||0),0));const d=ensure(k);if(d.steps!==n){d.steps=n;saveDay(k);render()}}
+ catch(e){console.warn('steps',e)}finally{setTimeout(()=>stepBusy[k]=0,60000)}}
+function renderSteps(){const el=$('steps');if(!NATIVE){el.hidden=true;return}el.hidden=false;const d=day(S.view);
+ if(!S.prof.steps){el.innerHTML=`<span>فون کے قدم گنیں، ان کی کیلوری خود جڑ جائے گی</span><button id="stOn">قدم جوڑیں</button>`;return}
+ el.innerHTML=`<span>قدم: <span class="n">${fmt(d.steps||0)}</span> · جلیں <span class="n">${fmt(stepK(d))}</span> کیلوری</span>`;fetchSteps(S.view)}
+document.addEventListener('click',async e=>{if(!e.target.closest('#stOn'))return;
+ try{const a=await HL.isAvailable();if(!a?.available){toast('اس فون میں Health Connect نہیں ملا۔ Play Store سے "Health Connect" انسٹال کریں۔');return}
+  await HL.requestAuthorization({read:['steps'],write:[]});S.prof.steps=true;put('profile');render()}catch(err){console.warn(err);toast('قدم کی اجازت نہیں ملی۔')}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='today'){stepBusy={};render()}});
+
 lsLoad();S.ghee=S.prof.ghee||'n';S.meal=guessMeal();fillProf();go(location.hash.slice(1)||'today');
 if(window.claude?.use){connect();initAI()}else aiOff('');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
+if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
