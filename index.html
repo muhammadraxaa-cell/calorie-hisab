@@ -56,10 +56,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .mrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px}
 .track{height:12px;background:rgba(0,0,0,.12);border-radius:8px;overflow:hidden}
 .track i{display:block;height:100%;border-radius:8px}
-.water{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.water button{width:40px;min-width:40px;height:48px;padding:0;background:transparent;border-radius:8px}
-.water svg{width:30px;height:40px}
-.water .wt{font-size:14px;margin-inline-start:6px}
+.water{margin-top:14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;align-items:center;max-width:400px}
+.water>button{width:100%;min-width:0;height:48px;padding:0;background:transparent;border-radius:8px}
+.water svg{width:min(30px,100%);height:40px}
+.water .wt{grid-column:1/-1;font-size:14px;display:flex;align-items:center;gap:10px;min-height:32px}
+.water .wt button{min-height:36px;padding:0 12px;background:rgba(0,0,0,.1)}
 .quick{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 .quick .pri{background:#21170a;color:#fff6e0;min-height:52px;font-size:18px;flex:1 1 220px}
 .card{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,24px)}
@@ -83,7 +84,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .hit .sub{font-size:13px;color:var(--mut)}
 .mic{background:var(--water);color:#fff}
 .steps{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
-.steps button{background:rgba(0,0,0,.1);color:#21170a;min-height:40px}
+.steps button,.steps .btn{background:rgba(0,0,0,.1);color:#21170a;min-height:40px}.steps .btn{display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;font-weight:600;text-decoration:none}
 .hit button{background:var(--leaf);color:#fff;min-width:56px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .it:last-child{border-bottom:0}
@@ -770,7 +771,7 @@ function renderToday(){
  const M=macroT();
  $('macros').innerHTML=[['پروٹین','p','#b3261e'],['کاربز','c','#21170a'],['چکنائی','f','#7a4b1f']].map(([n,x,c])=>`<div class="mrow"><span>${n}</span><div class="track"><i style="width:${Math.min(100,t[x]/Math.max(1,M[x])*100).toFixed(0)}%;background:${c}"></i></div><span class="n">${fmt(t[x])} / ${fmt(M[x])} g</span></div>`).join('');
  const w=day(k).water||0;
- $('water').innerHTML=Array.from({length:8},(_,i)=>`<button data-w="${i+1}" aria-label="${i+1} گلاس پانی" aria-pressed="${i<w}"><svg viewBox="0 0 30 40"><path d="M4 3h22l-3 34H7z" fill="${i<w?'#1f78d1':'rgba(255,255,255,.45)'}" stroke="#21170a" stroke-width="1.5" stroke-linejoin="round"/>${i<w?'<path d="M7 12h16" stroke="rgba(255,255,255,.6)" stroke-width="2"/>':''}</svg></button>`).join('')+`<span class="wt">پانی: <span class="n">${w}</span> گلاس${w>8?' (+'+(w-8)+')':''}</span>`+(w>=8?`<button data-w="${w+1}" aria-label="ایک اور گلاس" style="width:auto;padding:0 10px;background:rgba(0,0,0,.1)">+1</button>`:'');
+ $('water').innerHTML=Array.from({length:8},(_,i)=>`<button data-w="${i+1}" aria-label="${i+1} گلاس پانی" aria-pressed="${i<w}"><svg viewBox="0 0 30 40"><path d="M4 3h22l-3 34H7z" fill="${i<w?'#1f78d1':'rgba(255,255,255,.45)'}" stroke="#21170a" stroke-width="1.5" stroke-linejoin="round"/>${i<w?'<path d="M7 12h16" stroke="rgba(255,255,255,.6)" stroke-width="2"/>':''}</svg></button>`).join('')+`<div class="wt"><span>پانی: <span class="n">${w}</span> گلاس${w>8?' (+'+(w-8)+')':''}</span>${w>=8?`<button data-w="${w+1}" aria-label="ایک اور گلاس">+1</button>`:''}</div>`;
  $('hLog').textContent=S.view===today?'آج کا ریکارڈ':dayLabel(S.view)+' کا ریکارڈ';
  renderSteps();renderLog();
 }
@@ -1036,12 +1037,17 @@ async function stepsHistory(){if(!HL||!S.prof.steps)return;try{if(localStorage.g
   const r=await HL.queryAggregated({dataType:'steps',startDate:parseKey(addDays(today,-28)).toISOString(),endDate:parseKey(today).toISOString(),bucket:'day',aggregation:'sum'});
   let ch=0;((r&&r.samples)||[]).forEach(x=>{const k=keyOf(new Date(x.startDate)),n=Math.round(+x.value||0);if(k<today&&S.days[k]&&S.days[k].steps!==n){S.days[k].steps=n;saveDay(k);ch=1}});
   localStorage.setItem('kcal-sth',today);if(ch)render()}catch(e){console.warn('steps28',e)}}
+let noHC=0;
 function renderSteps(){const el=$('steps');if(!NATIVE){el.hidden=true;return}el.hidden=false;const d=day(S.view);
+ if(noHC&&!S.prof.steps){el.innerHTML=`<span>قدم گننے کے لیے فون میں Google کی مفت ایپ Health Connect چاہیے۔</span><a class="btn" href="https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata">Health Connect لیں</a><button id="stOn">دوبارہ دیکھیں</button>`;return}
  if(!S.prof.steps||stepErr){el.innerHTML=`<span>${stepErr?'قدم نہیں پڑھے جا سکے۔':'فون کے قدم گنیں، زیادہ چلنے کی کیلوری خود جڑ جائے گی۔'}</span><button id="stOn">${stepErr?'دوبارہ اجازت دیں':'قدم جوڑیں'}</button>`;if(S.prof.steps)fetchSteps(S.view);return}
- const sk=stepK(d);el.innerHTML=d.steps==null?'<span>قدم آ رہے ہیں…</span>':`<span>قدم: <span class="n">${fmt(d.steps)}</span> · ${sk?'روزمرہ سے زیادہ چلنے پر <span class="n">'+fmt(sk)+'</span> کیلوری جلیں':'روزمرہ سے زیادہ چلنے پر اضافی کیلوری ملیں گی'}</span>`;fetchSteps(S.view)}
+ const sk=stepK(d);el.innerHTML=d.steps==null?'<span>قدم آ رہے ہیں…</span>':`<span>قدم: <span class="n">${fmt(d.steps)}</span> · ${sk?'روزمرہ سے زیادہ چلنے پر <span class="n">'+fmt(sk)+'</span> کیلوری جلیں':'روزمرہ سے زیادہ چلنے پر اضافی کیلوری ملیں گی'}</span>`+
+  (d.steps===0&&(S.view<today||new Date().getHours()>=12)?'<span class="note" style="margin:0">قدم 0 آ رہے ہیں؟ Samsung Health، Google Fit یا اپنی گھڑی کی ایپ میں Health Connect سے جوڑنا آن کریں۔</span>':'');fetchSteps(S.view)}
 document.addEventListener('click',async e=>{if(!e.target.closest('#stOn'))return;
- try{const a=await HL.isAvailable();if(!a||!a.available){toast('اس فون میں Health Connect نہیں ملا۔ Play Store سے "Health Connect" انسٹال کریں۔');return}
-  await HL.requestAuthorization({read:['steps'],write:[]});S.prof.steps=true;stepErr=0;stepBusy={};put('profile');render();toast('قدم جڑ گئے۔ اب عام واک الگ سے لکھنے کی ضرورت نہیں۔')}catch(err){console.warn(err);toast('قدم کی اجازت نہیں ملی۔')}});
+ try{const a=await HL.isAvailable();if(!a||!a.available){noHC=1;render();toast('اس فون میں Health Connect نہیں ملا یا پرانا ہے۔ Play Store سے لے لیں۔');return}
+  noHC=0;const r=await HL.requestAuthorization({read:['steps'],write:[]});
+  if(r&&Array.isArray(r.readAuthorized)&&!r.readAuthorized.includes('steps')){toast('قدم پڑھنے کی اجازت نہیں ملی۔ دوبارہ "قدم جوڑیں" دبا کر Allow کریں۔');render();return}
+  S.prof.steps=true;stepErr=0;stepBusy={};try{localStorage.removeItem('kcal-sth')}catch(e){}put('profile');render();toast('قدم جڑ گئے۔ اب عام واک الگ سے لکھنے کی ضرورت نہیں۔')}catch(err){console.warn(err);toast('قدم کی اجازت نہیں ملی۔')}});
 
 /* اوپر کی پٹی (گھڑی، بیٹری): "آج" کے پیلے حصے پر کالے نشان، باقی جگہ فون کی تھیم کے مطابق */
 function barStyle(){if(NATIVE)CAP.nativePromise('SystemBars','setStyle',{style:S.tab==='today'?'LIGHT':'DEFAULT',bar:'StatusBar'}).catch(()=>{})}
