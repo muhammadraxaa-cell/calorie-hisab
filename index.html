@@ -12,7 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100a);--ink:light-dark(#21170a,#f6eee2);--mut:light-dark(#6d5f4c,#b9a98f);--sun:light-dark(#f4b324,#d99a12);--card:light-dark(#fbf3e3,#221a10);--line:light-dark(#eadcc2,#3b2f1f);--chili:light-dark(#d13a2c,#ff6a55);--water:light-dark(#1f78d1,#5aa8f5);--leaf:light-dark(#2f7d32,#7cc47f)}
+/* پرانے فون کے WebView میں light-dark() نہیں چلتا، اس لیے پہلے سادہ رنگ */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#21170a;--mut:#6d5f4c;--sun:#f4b324;--card:#fbf3e3;--line:#eadcc2;--chili:#d13a2c;--water:#1f78d1;--leaf:#2f7d32}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#ffffff,#15100a);--ink:light-dark(#21170a,#f6eee2);--mut:light-dark(#6d5f4c,#b9a98f);--sun:light-dark(#f4b324,#d99a12);--card:light-dark(#fbf3e3,#221a10);--line:light-dark(#eadcc2,#3b2f1f);--chili:light-dark(#d13a2c,#ff6a55);--water:light-dark(#1f78d1,#5aa8f5);--leaf:light-dark(#2f7d32,#7cc47f)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -103,7 +105,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .empty{color:var(--mut);font-size:15px;padding:8px 0}
 .err{color:var(--chili);font-size:15px;margin-top:8px}
 .note{font-size:14px;color:var(--mut);margin-top:8px}
-.ok{background:light-dark(#eaf5e6,#1d2a18);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
+.ok{background:#eaf5e6;background:light-dark(#eaf5e6,#1d2a18);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
 .src a{color:var(--water);font-size:14px;display:inline-block;margin-inline-end:10px}
 .banner{background:#21170a;color:#fff6e0;border-radius:16px;padding:12px 16px;margin-top:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .banner button{background:var(--sun);color:#21170a}
@@ -144,6 +146,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 @media(max-width:860px){#rep .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}.ring{max-width:260px}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.track i,#arc,.wb i,.mon i{transition:all .5s ease}}
+@supports not (color:light-dark(#000,#fff)){@media (prefers-color-scheme:dark){:root{--bg:#15100a;--ink:#f6eee2;--mut:#b9a98f;--sun:#d99a12;--card:#221a10;--line:#3b2f1f;--chili:#ff6a55;--water:#5aa8f5;--leaf:#7cc47f}.ok{background:#1d2a18}}}
 </style>
 </head>
 <body>
@@ -850,7 +853,7 @@ function renderReport(){
 function adaptive(){const K=Array.from({length:29},(_,i)=>addDays(today,i-28)),k0=parseKey(K[0]);
  /* آج کا دن ابھی پورا نہیں، اس لیے کھانے میں صرف کل تک کے دن */
  const logged=K.slice(0,-1).filter(k=>day(k).food.length),W=K.filter(k=>S.days[k]&&S.days[k].weight).map(k=>[(parseKey(k)-k0)/864e5,+S.days[k].weight]);
- const span=W.length>1?W.at(-1)[0]-W[0][0]:0;if(logged.length<10||W.length<2||span<14)return{ok:0,n:logged.length,w:W.length,span};
+ const span=W.length>1?W[W.length-1][0]-W[0][0]:0;if(logged.length<10||W.length<2||span<14)return{ok:0,n:logged.length,w:W.length,span};
  const n=W.length,mx=W.reduce((a,p)=>a+p[0],0)/n,my=W.reduce((a,p)=>a+p[1],0)/n,sl=W.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/W.reduce((a,p)=>a+(p[0]-mx)**2,0);
  const avg=logged.reduce((a,k)=>{const t=totals(k);return a+t.kcal-t.burn},0)/logged.length;
  return{ok:1,n:logged.length,avg,sl,tdee:Math.round((avg-sl*7700)/10)*10}}
@@ -865,10 +868,10 @@ function drawWeight(){
  const pts=Object.keys(S.days).filter(k=>S.days[k].weight&&k>addDays(today,-90)).sort().map(k=>[parseKey(k).getTime(),+S.days[k].weight,k]);
  if(pts.length<2){svg.innerHTML='';svg.style.height='0';$('wtNote').textContent=pts.length?`آخری وزن ${pts[0][1]} کلو۔ دو یا زیادہ دن کا وزن ہو تو یہاں گراف بنے گا۔`:'ہفتے میں ایک بار وزن لکھیں، یہاں 90 دن کا گراف بنے گا۔';return}
  svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const x0=pts[0][0],x1=pts.at(-1)[0],ys=pts.map(p=>p[1]),lo=Math.min(...ys)-1,hi=Math.max(...ys)+1,P=36;
+ const x0=pts[0][0],x1=pts[pts.length-1][0],ys=pts.map(p=>p[1]),lo=Math.min(...ys)-1,hi=Math.max(...ys)+1,P=36;
  const X=t=>P+(x1===x0?0:(t-x0)/(x1-x0))*(W-2*P),Y=v=>16+(hi-v)/(hi-lo)*(H-48);
  const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
- const f=pts[0],l=pts.at(-1),dd=(l[1]-f[1]);
+ const f=pts[0],l=pts[pts.length-1],dd=(l[1]-f[1]);
  svg.innerHTML=`<path d="${line}" fill="none" stroke="var(--water)" stroke-width="3" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4" fill="var(--water)"/>`).join('')+
   `<text x="${X(f[0])}" y="${H-8}" font-size="13" fill="var(--mut)" text-anchor="start">${parseKey(f[2]).getDate()} ${MONTHS[parseKey(f[2]).getMonth()]} · ${f[1]}</text><text x="${X(l[0])}" y="${H-8}" font-size="13" fill="var(--ink)" text-anchor="end" font-weight="700">${l[1]} کلو</text>`;
  $('wtNote').textContent=`${pts.length} بار وزن لکھا۔ ${Math.abs(dd)<.05?'وزن برابر ہے':dd<0?'وزن '+Math.abs(dd).toFixed(1)+' کلو کم ہوا':'وزن '+dd.toFixed(1)+' کلو بڑھا'}۔`;
