@@ -18,13 +18,13 @@ jobs:
     env:
       KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -60,11 +60,45 @@ jobs:
 
       # Every APK must be signed with the same key, otherwise Android refuses
       # to install an update over the old app and the user's data is lost.
-      # Without the KEYSTORE_PASS secret the build is only checked, not published.
+      # The key is made on the first run that has the KEYSTORE_PASS secret,
+      # saved to the repo encrypted with that password, and reused after that.
+      # Without the secret the build is only checked, not published.
+      - name: Signing key
+        if: env.KEYSTORE_PASS != ''
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/kcal.jks"
+          ENC=android-signing/calorie-hisab.jks.enc
+          if [ -f "$ENC" ]; then
+            if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENC" -out "$KS" -pass env:KEYSTORE_PASS 2>/dev/null \
+               || ! keytool -list -keystore "$KS" -storetype PKCS12 -storepass:env KEYSTORE_PASS -alias kcal >/dev/null 2>&1; then
+              echo "::error title=Wrong KEYSTORE_PASS::The KEYSTORE_PASS secret does not open $ENC. Put the original password back in the secret. Do not delete the key file: an APK signed with a new key cannot update the installed app."
+              exit 1
+            fi
+            echo "Using the saved signing key."
+          else
+            if [ "${#KEYSTORE_PASS}" -lt 12 ]; then
+              echo "::error title=KEYSTORE_PASS too short::Use at least 12 characters."
+              exit 1
+            fi
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias kcal -keyalg RSA -keysize 4096 -validity 36500 \
+              -dname "CN=Calorie Hisab" -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS
+            mkdir -p android-signing
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$KS" -out "$ENC" -pass env:KEYSTORE_PASS
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENC" -pass env:KEYSTORE_PASS | cmp - "$KS"
+            # Save the key before any APK signed with it is published.
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$ENC"
+            git commit -m "Save the encrypted APK signing key"
+            git pull --rebase --autostash origin main
+            git push origin HEAD:main
+            echo "New signing key made and saved."
+          fi
+
       - name: Sign APK
         if: env.KEYSTORE_PASS != ''
         run: |
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-signing/calorie-hisab.jks.enc -out "$RUNNER_TEMP/kcal.jks" -pass env:KEYSTORE_PASS
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           IN=android/app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/zipalign" -p -f 4 "$IN" aligned.apk
@@ -76,7 +110,7 @@ jobs:
         if: env.KEYSTORE_PASS == ''
         run: echo "::warning title=KEYSTORE_PASS missing::Build checked but not published. Add the KEYSTORE_PASS repository secret (Settings > Secrets and variables > Actions) and run again."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: env.KEYSTORE_PASS != ''
         with:
           name: calorie-hisab-apk
