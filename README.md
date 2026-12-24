@@ -1,8 +1,10 @@
-# کیلوری حساب
+# Calorie Hisab
 
-اردو میں کیلوریز کا حساب رکھنے والی ایپ۔ 362 پاکستانی کھانے پہلے سے موجود، بغیر انٹرنیٹ کے بھی چلتی ہے۔ سارا ڈیٹا صرف آپ کے فون میں رہتا ہے۔
+A calorie tracker for Pakistani food (installable web app / PWA). 362 foods are built in and work offline. Records stay on the device in localStorage.
 
-An Urdu calorie tracker (installable web app / PWA). Data stays on the device in localStorage.
+## AI counting
+
+Inside Claude the page uses the artifact `sample` capability. Everywhere else it uses the person's own Gemini API key, entered in the Me tab and stored only in localStorage (`kcal-ai`), never in backups. Never commit a key to this repository.
 
 ## Android app
 
