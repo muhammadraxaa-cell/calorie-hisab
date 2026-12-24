@@ -1084,7 +1084,17 @@ if(NATIVE){try{SR=plug('SpeechRecognition');HL=plug('Health');LN=plug('LocalNoti
 function heard(t){$('micMsg').textContent='';if(!t){$('micMsg').textContent='Nothing heard. Tap again.';return}const q=$('q');q.value=(q.value.trim()?q.value.trim()+', ':'')+t;hits();if(sample&&!$('go').disabled)count()}
 const WSR=!NATIVE&&!window.claude&&(window.SpeechRecognition||window.webkitSpeechRecognition);if(WSR)$('micRow').hidden=false;
 $('kbMic').hidden=NATIVE||!!WSR;
-$('mic').onclick=async()=>{
+/* Inside Claude: the platform's own dictation. Tap once to talk, again to finish and count. */
+let DIC=null,dicLang='ur',dicTxt='',dicOn=false;
+async function initDictation(){try{DIC=await claude.use('dictation')}catch(e){}if(!DIC)return;$('micRow').hidden=false;$('kbMic').hidden=true;
+ DIC.onFinal(e=>{dicTxt+=e.text;$('micMsg').textContent=dicTxt});DIC.onPartial(e=>{if(e.text)$('micMsg').textContent=dicTxt+' '+e.text});
+ DIC.onState(({state,reason})=>{dicOn=state!=='idle';$('mic').textContent=dicOn?'⏹ Done, count it':'🎤 Speak';if(state==='listening'&&!dicTxt)$('micMsg').textContent='Listening…';
+  if(state==='idle'){const t=dicTxt.trim();dicTxt='';if(t)heard(t);else if(reason==='stopped'||reason==='viewer_stopped')heard('')}})}
+function dictate(){if(dicOn){DIC.stop().catch(()=>{});return}dicTxt='';
+ DIC.start(dicLang?{language:dicLang}:undefined).catch(e=>{const c=e?.code;if(c==='stopped')return;
+  if(c==='unavailable'&&dicLang){dicLang='';$('micMsg').textContent='Urdu speech is not available here. Tap again to use your device language.';return}
+  $('micMsg').textContent=c==='not_granted'?'Microphone is not allowed. Use the microphone on your keyboard instead.':c==='dismissed'?'Tap again and choose Allow.':'Speech is not working right now. Use the microphone on your keyboard instead.'})}
+$('mic').onclick=async()=>{if(DIC){dictate();return}
  if(WSR){const w=new WSR();w.lang='ur-PK';w.onresult=e=>heard(e.results[0][0].transcript);w.onerror=e=>{$('micMsg').textContent=e.error==='not-allowed'?'Microphone permission is off. Allow it in your browser settings.':'Could not hear you. Tap again.'};
   $('micMsg').textContent='Listening…';try{w.start()}catch(e){$('micMsg').textContent='Could not start the microphone.'}return}
  try{const a=await SR.available();if(!a||!a.available){$('micMsg').textContent='Speech input was not found on this phone. Update the Google app.';return}
@@ -1165,7 +1175,7 @@ document.addEventListener('focusin',e=>{if(isField(e.target))document.body.class
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing')},80));
 
 lsLoad();S.ghee=S.prof.ghee||'n';S.meal=guessMeal();fillProf();go(location.hash.slice(1)||'today');
-if(window.claude?.use){$('bNote').textContent='Your records are saved in your Claude account. For extra safety, copy them somewhere else. You can paste them back here if you ever need to.';connect();initAI()}else aiUI();
+if(window.claude?.use){$('bNote').textContent='Your records are saved in your Claude account. For extra safety, copy them somewhere else. You can paste them back here if you ever need to.';connect();initAI();initDictation()}else aiUI();
 if(NATIVE){checkUpdate();mirrorStart()}
 if(!NATIVE&&!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
 }
