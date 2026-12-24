@@ -122,9 +122,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > notes.md <<NOTES
-          فون میں calorie-hisab.apk ڈاؤن لوڈ کر کے انسٹال کریں۔ پرانا ورژن ہو تو اس کے اوپر ہی انسٹال کریں، آپ کا ریکارڈ محفوظ رہے گا۔
+          Download calorie-hisab.apk on your phone and install it. If you have an older version, install over it. Your records stay safe.
 
-          ورژن 1.${GITHUB_RUN_NUMBER} · build:${GITHUB_RUN_NUMBER} · ${GITHUB_SHA::7}
+          Version 1.${GITHUB_RUN_NUMBER} · build:${GITHUB_RUN_NUMBER} · ${GITHUB_SHA::7}
           NOTES
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest calorie-hisab.apk --title "کیلوری حساب 1.${GITHUB_RUN_NUMBER}" --notes-file notes.md --latest
+          gh release create latest calorie-hisab.apk --title "Calorie Hisab 1.${GITHUB_RUN_NUMBER}" --notes-file notes.md --latest
